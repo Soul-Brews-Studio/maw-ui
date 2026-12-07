@@ -1,3 +1,5 @@
+import { sessionLabel } from "./sessionLabels";
+
 export const SVG_WIDTH = 1280;
 export const SVG_HEIGHT = 900;
 
@@ -34,7 +36,7 @@ export function roomStyle(sessionName: string) {
   let h = 0;
   for (let i = 0; i < sessionName.length; i++) h = ((h << 5) - h + sessionName.charCodeAt(i)) | 0;
   const accent = FALLBACK_ACCENTS[Math.abs(h) % FALLBACK_ACCENTS.length];
-  const label = sessionName.replace(/^\d+-/, ""); // strip number prefix
+  const label = sessionLabel(sessionName) ?? sessionName.replace(/^\d+-/, ""); // the backend's label, else strip a number prefix
   return { accent, floor: "#1a1a20", wall: "#121218", label: label.charAt(0).toUpperCase() + label.slice(1) };
 }
 
