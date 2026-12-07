@@ -57,19 +57,31 @@ const storage = () => typeof localStorage === "undefined" ? null : localStorage;
 // backend host is never taken from a URL (see the ?host= inventory test: an attacker-named origin
 // would receive the operator token). The fragment is wiped at once; the token waits in memory and
 // is offered only to the host the operator already chose.
+//
+// #host=<origin> (2026-12-07, one link for a phone or a new browser): a link may also NAME a host, but naming is
+// not choosing. The gate shows that host on a "Connect to …?" screen and switches only when the operator clicks
+// Connect (mount.tsx) — the deliberate human step #111 requires; nothing is stored or sent before that click.
 let fragmentToken = "";
+let fragmentHost = "";
 (() => {
   const loc = pageLocation();
   if (!loc || !loc.hash) return;
-  const match = /(?:^#|&)token=([^&]+)/.exec(loc.hash);
-  if (!match) return;
-  let token = "";
-  try { token = decodeURIComponent(match[1]); } catch { return; }
+  const tokenMatch = /(?:^#|&)token=([^&]+)/.exec(loc.hash);
+  const hostMatch = /(?:^#|&)host=([^&]+)/.exec(loc.hash);
+  if (!tokenMatch && !hostMatch) return;
   try { window.history.replaceState(window.history.state, "", loc.pathname + loc.search); } catch { /* history blocked */ }
-  fragmentToken = token;
+  try { if (tokenMatch) fragmentToken = decodeURIComponent(tokenMatch[1]); } catch { /* malformed: ignored */ }
+  try {
+    if (hostMatch) {
+      const named = canonicalizeBackendOrigin(decodeURIComponent(hostMatch[1]), loc.protocol);
+      if (!named.mixedContent) fragmentHost = named.exactOrigin;
+    }
+  } catch { /* not a valid origin: ignored */ }
 })();
 /** The token from a one-click link, once; empty after the first call. */
 export function takeFragmentToken(): string { const token = fragmentToken; fragmentToken = ""; return token; }
+/** The host a link named (canonical origin), once; the gate asks before using it. */
+export function takeFragmentHost(): string { const host = fragmentHost; fragmentHost = ""; return host; }
 let hostParam = storage()?.getItem(STORAGE_KEY) ?? null;
 
 function activeBackendOrigin(): string | null {
