@@ -4,6 +4,7 @@ import { useWebSocket } from "../hooks/useWebSocket";
 import { apiFetch } from "../lib/api";
 import type { FeedEvent, FeedEventType } from "../lib/feed";
 import type { PaneStatus, Session } from "../lib/types";
+import { isRemoteSource } from "../lib/source";
 
 // ─── Types ───
 
@@ -145,7 +146,7 @@ export default function App() {
       // Group sessions by source (node)
       const byNode: Record<string, Session[]> = {};
       for (const s of sessions) {
-        const nodeName = s.source && s.source !== "local" ? new URL(s.source).hostname.split(".")[0] : "local";
+        const nodeName = isRemoteSource(s.source) ? new URL(s.source).hostname.split(".")[0] : "local";
         (byNode[nodeName] ||= []).push(s);
       }
       const nextNodes: Record<string, Node> = {};
