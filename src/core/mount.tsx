@@ -64,7 +64,7 @@ function OperatorGate({ load }: { load: Loader }) {
     if (withRegister) {
       const r = await registerPasskey(value);
       if (r.ok) setNote("Fingerprint registered: next time, Unlock with fingerprint.");
-      else if (r.error !== "cancelled") setNote(`Fingerprint not registered (${r.error}).`);
+      else setNote(r.error === "cancelled" ? "Fingerprint not registered (cancelled): tick the box on the next unlock to try again." : `Fingerprint not registered (${r.error}).`);
     }
     done(await authenticateOperator(value, controller.signal));
   };

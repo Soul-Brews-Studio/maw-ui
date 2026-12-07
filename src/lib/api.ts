@@ -226,14 +226,15 @@ export async function mintWsTicket(path: string): Promise<string | null> {
 }
 
 /** Whether we're running in remote mode */
-export const isRemote = !!hostParam;
+// live bindings: a gate that connects to a host a link named (mount.tsx) switches without a reload
+export let isRemote = !!hostParam;
 
 /** Where the active host came from (always "config" or "local" after redirect) */
 export const hostSource: "config" | "local" =
   storage()?.getItem(STORAGE_KEY) ? "config" : "local";
 
 /** Raw active host value (from URL or config) */
-export const activeHost: string | null = hostParam;
+export let activeHost: string | null = hostParam;
 
 /** Read stored host from config */
 export function getStoredHost(): string | null {
@@ -245,6 +246,8 @@ export function setStoredHost(host: string): void {
   const next = canonicalizeBackendOrigin(host, pageLocation()?.protocol ?? "http:");
   clearOperatorCredential();
   hostParam = next.exactOrigin;
+  isRemote = true;
+  activeHost = hostParam;
   storage()?.setItem(STORAGE_KEY, next.exactOrigin);
   addRecentHost(next.exactOrigin);
 }
@@ -253,6 +256,8 @@ export function setStoredHost(host: string): void {
 export function clearStoredHost(): void {
   clearOperatorCredential();
   hostParam = null;
+  isRemote = false;
+  activeHost = null;
   storage()?.removeItem(STORAGE_KEY);
 }
 
