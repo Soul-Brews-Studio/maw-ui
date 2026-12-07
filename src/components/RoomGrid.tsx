@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { roomStyle } from "../lib/constants";
 import { AgentCard } from "./AgentCard";
+import { isRemoteSource } from "../lib/source";
 import type { AgentState, Session } from "../lib/types";
 
 interface RoomGridProps {
@@ -70,7 +71,7 @@ export const RoomGrid = memo(function RoomGrid({ sessions, agents, onSelectAgent
                   >
                     {style.label}
                   </span>
-                  {s.source ? (
+                  {isRemoteSource(s.source) ? (
                     <span className="text-[9px] font-mono px-1.5 py-0.5 rounded flex items-center gap-1"
                       style={{ background: "rgba(168,85,247,0.15)", color: "#c084fc" }}>
                       <span className="w-1 h-1 rounded-full" style={{ background: "#c084fc" }} />

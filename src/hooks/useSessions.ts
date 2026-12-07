@@ -12,6 +12,7 @@ import { activeOracles, type FeedEvent, type FeedEventType } from "../lib/feed";
 import { acceptFeedEvent } from "../lib/feedEventOrder";
 import type { AskType } from "../lib/types";
 import { wsServerError } from "../lib/wsServerError";
+import { isRemoteSource } from "../lib/source";
 
 const BUSY_TIMEOUT = 15_000; // 15s without feed → ready
 const IDLE_TIMEOUT = 60_000; // 60s without feed → idle
@@ -301,7 +302,7 @@ export function useSessions() {
           status: statuses[key] || "idle",
           project,
           cwd: w.cwd,
-          source: s.source && s.source !== "local" ? s.source : undefined,
+          source: isRemoteSource(s.source) ? s.source : undefined,
         };
       })
     );

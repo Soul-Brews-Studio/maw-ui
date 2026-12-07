@@ -57,19 +57,31 @@ const storage = () => typeof localStorage === "undefined" ? null : localStorage;
 // backend host is never taken from a URL (see the ?host= inventory test: an attacker-named origin
 // would receive the operator token). The fragment is wiped at once; the token waits in memory and
 // is offered only to the host the operator already chose.
+//
+// #host=<origin> (2026-12-07, one link for a phone or a new browser): a link may also NAME a host, but naming is
+// not choosing. The gate shows that host on a "Connect to …?" screen and switches only when the operator clicks
+// Connect (mount.tsx) — the deliberate human step #111 requires; nothing is stored or sent before that click.
 let fragmentToken = "";
+let fragmentHost = "";
 (() => {
   const loc = pageLocation();
   if (!loc || !loc.hash) return;
-  const match = /(?:^#|&)token=([^&]+)/.exec(loc.hash);
-  if (!match) return;
-  let token = "";
-  try { token = decodeURIComponent(match[1]); } catch { return; }
+  const tokenMatch = /(?:^#|&)token=([^&]+)/.exec(loc.hash);
+  const hostMatch = /(?:^#|&)host=([^&]+)/.exec(loc.hash);
+  if (!tokenMatch && !hostMatch) return;
   try { window.history.replaceState(window.history.state, "", loc.pathname + loc.search); } catch { /* history blocked */ }
-  fragmentToken = token;
+  try { if (tokenMatch) fragmentToken = decodeURIComponent(tokenMatch[1]); } catch { /* malformed: ignored */ }
+  try {
+    if (hostMatch) {
+      const named = canonicalizeBackendOrigin(decodeURIComponent(hostMatch[1]), loc.protocol);
+      if (!named.mixedContent) fragmentHost = named.exactOrigin;
+    }
+  } catch { /* not a valid origin: ignored */ }
 })();
 /** The token from a one-click link, once; empty after the first call. */
 export function takeFragmentToken(): string { const token = fragmentToken; fragmentToken = ""; return token; }
+/** The host a link named (canonical origin), once; the gate asks before using it. */
+export function takeFragmentHost(): string { const host = fragmentHost; fragmentHost = ""; return host; }
 let hostParam = storage()?.getItem(STORAGE_KEY) ?? null;
 
 function activeBackendOrigin(): string | null {
@@ -214,14 +226,15 @@ export async function mintWsTicket(path: string): Promise<string | null> {
 }
 
 /** Whether we're running in remote mode */
-export const isRemote = !!hostParam;
+// live bindings: a gate that connects to a host a link named (mount.tsx) switches without a reload
+export let isRemote = !!hostParam;
 
 /** Where the active host came from (always "config" or "local" after redirect) */
 export const hostSource: "config" | "local" =
   storage()?.getItem(STORAGE_KEY) ? "config" : "local";
 
 /** Raw active host value (from URL or config) */
-export const activeHost: string | null = hostParam;
+export let activeHost: string | null = hostParam;
 
 /** Read stored host from config */
 export function getStoredHost(): string | null {
@@ -233,6 +246,8 @@ export function setStoredHost(host: string): void {
   const next = canonicalizeBackendOrigin(host, pageLocation()?.protocol ?? "http:");
   clearOperatorCredential();
   hostParam = next.exactOrigin;
+  isRemote = true;
+  activeHost = hostParam;
   storage()?.setItem(STORAGE_KEY, next.exactOrigin);
   addRecentHost(next.exactOrigin);
 }
@@ -241,6 +256,8 @@ export function setStoredHost(host: string): void {
 export function clearStoredHost(): void {
   clearOperatorCredential();
   hostParam = null;
+  isRemote = false;
+  activeHost = null;
   storage()?.removeItem(STORAGE_KEY);
 }
 

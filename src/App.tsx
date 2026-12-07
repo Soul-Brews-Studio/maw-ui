@@ -24,6 +24,7 @@ import { DashboardView } from "./components/DashboardView";
 import FederationView from "./components/FederationView";
 import DashboardPro from "./components/DashboardPro";
 import { ConnectPage } from "./components/ConnectPage";
+import { isRemoteSource } from "./lib/source";
 import { isRemote, activeHost, clearStoredHost, resetHttpHealth } from "./lib/api";
 import { useHttpHealth } from "./hooks/useHttpHealth";
 import { JarvisView } from "./components/JarvisView";
@@ -379,13 +380,13 @@ export function App() {
   }, []);
   const filteredSessions = useMemo(() => {
     if (sourceFilter === "all") return sessions;
-    if (sourceFilter === "local") return sessions.filter(s => !s.source);
-    return sessions.filter(s => !!s.source);
+    if (sourceFilter === "local") return sessions.filter(s => !isRemoteSource(s.source));
+    return sessions.filter(s => isRemoteSource(s.source));
   }, [sessions, sourceFilter]);
   const filteredAgents = useMemo(() => {
     if (sourceFilter === "all") return agents;
-    if (sourceFilter === "local") return agents.filter(a => !a.source);
-    return agents.filter(a => !!a.source);
+    if (sourceFilter === "local") return agents.filter(a => !isRemoteSource(a.source));
+    return agents.filter(a => isRemoteSource(a.source));
   }, [agents, sourceFilter]);
 
   // Resolve hash agent name → AgentState once agents are loaded
