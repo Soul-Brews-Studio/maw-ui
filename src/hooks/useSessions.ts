@@ -13,6 +13,7 @@ import { acceptFeedEvent } from "../lib/feedEventOrder";
 import type { AskType } from "../lib/types";
 import { wsServerError } from "../lib/wsServerError";
 import { isRemoteSource } from "../lib/source";
+import { rememberSessionLabels } from "../lib/sessionLabels";
 
 const BUSY_TIMEOUT = 15_000; // 15s without feed → ready
 const IDLE_TIMEOUT = 60_000; // 60s without feed → idle
@@ -213,6 +214,7 @@ export function useSessions() {
       const json = JSON.stringify(next);
       if (json !== sessionsJsonRef.current) {
         sessionsJsonRef.current = json;
+        rememberSessionLabels(next); // before the render that names rooms by them
         setSessions(next);
       }
     } else if (data.type === "recent") {

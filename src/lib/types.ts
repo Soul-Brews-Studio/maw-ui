@@ -7,6 +7,7 @@ export interface Window {
 
 export interface Session {
   name: string;
+  label?: string;  // readable name from the backend (maw herdr serve); name stays the id views address
   windows: Window[];
   source?: string;  // peer URL or "local"
 }
