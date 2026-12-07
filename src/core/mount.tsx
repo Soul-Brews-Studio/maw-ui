@@ -2,7 +2,7 @@ import { createElement, type ComponentType, type FormEvent, useEffect, useRef, u
 import { createRoot } from "react-dom/client";
 import { OPEN_MODE, authenticateOperator, canonicalizeBackendOrigin, clearOperatorCredential,
   getActiveBackendOrigin, hasOperatorCredential, setStoredHost, subscribeOperatorCredential, takeFragmentHost, takeFragmentToken } from "../lib/api";
-import { loginWithPasskey, passkeyCount, passkeysSupported, registerPasskey } from "../lib/passkey";
+import { loginWithPasskey, passkeyHost, passkeysSupported, registerPasskey, type PasskeyHost } from "../lib/passkey";
 import "../index.css";
 
 type Loader = () => Promise<{ default: ComponentType }>;
@@ -42,16 +42,19 @@ function OperatorGate({ load }: { load: Loader }) {
   });
   const linkToken = useRef(takeFragmentToken());
   const [, setOriginTick] = useState(0);
-  // fingerprint (lib/passkey.ts): how many this host has for this dashboard, and whether to add this device's
-  const [passkeys, setPasskeys] = useState<number | null>(null);
+  // fingerprint (lib/passkey.ts): what this host offers (its passkeys for this dashboard, none, or no answer at all),
+  // and whether to add this device's
+  const [fp, setFp] = useState<PasskeyHost | null>(null);
+  const passkeys = fp?.kind === "ready" ? fp.count : 0;
   const [register, setRegister] = useState(false);
   const origin = getActiveBackendOrigin();
   const attempt = useRef<AbortController | null>(null);
   useEffect(() => () => { attempt.current?.abort(); clearOperatorCredential(); }, []);
   useEffect(() => {
-    if (pendingHost || !origin || !passkeysSupported()) return;
+    if (pendingHost || !origin) return;
     let live = true;
-    void passkeyCount().then(n => { if (!live) return; setPasskeys(n); setRegister(n === 0); });
+    setFp(null);
+    void passkeyHost().then(h => { if (!live) return; setFp(h); setRegister(h.kind === "ready" && h.count === 0); });
     return () => { live = false; };
   }, [origin, pendingHost]);
 
@@ -79,7 +82,7 @@ function OperatorGate({ load }: { load: Loader }) {
   const submitToken = async (event: FormEvent) => {
     event.preventDefault();
     const value = token; setToken("");
-    await unlock(value, register && passkeysSupported());
+    await unlock(value, register && fp?.kind === "ready");
   };
   const fingerprint = async () => {
     const controller = fresh();
@@ -94,9 +97,9 @@ function OperatorGate({ load }: { load: Loader }) {
     const value = linkToken.current; linkToken.current = "";
     if (!value) return;
     // first visit through a link: register this device while the link's token is at hand
-    const n = passkeysSupported() ? await passkeyCount() : 0;
-    setPasskeys(n);
-    await unlock(value, passkeysSupported() && n === 0);
+    const h = await passkeyHost();
+    setFp(h);
+    await unlock(value, h.kind === "ready" && h.count === 0);
   };
   const submitHost = (event: FormEvent) => {
     event.preventDefault();
@@ -129,6 +132,10 @@ function OperatorGate({ load }: { load: Loader }) {
   return <GateFrame>
     <h1 className="mb-1 text-lg text-cyan-300">Operator authentication</h1>
     <p className="mb-5 break-all text-xs text-white/50">{origin}</p>
+    {fp?.kind === "unreachable" && <p className="-mt-3 mb-4 text-xs text-amber-300">No answer from this host: it is down, or it does
+      not allow this dashboard. No fingerprint unlock until it answers; check it, or Change host.</p>}
+    {fp?.kind === "unsupported" && passkeysSupported() && <p className="-mt-3 mb-4 text-xs text-white/40">This host has no
+      fingerprint unlock (it needs a newer maw herdr serve).</p>}
     {!!passkeys && <button type="button" onClick={() => void fingerprint()} disabled={status === "checking"}
       className="mb-4 w-full rounded border border-cyan-400/40 bg-cyan-400/10 px-4 py-3 text-cyan-200 disabled:opacity-40">
       {status === "checking" ? "Checking…" : "Unlock with fingerprint"}</button>}
@@ -136,7 +143,7 @@ function OperatorGate({ load }: { load: Loader }) {
       <input type="password" value={token} onChange={e => setToken(e.target.value)} autoComplete="off" autoFocus={!passkeys}
         disabled={status === "checking"} className="w-full rounded border border-white/10 bg-black/30 p-3" aria-label="Operator token"
         placeholder={passkeys ? "or the operator token" : "operator token"} />
-      {passkeysSupported() && <label className="flex items-center gap-2 text-xs text-white/60">
+      {fp?.kind === "ready" && <label className="flex items-center gap-2 text-xs text-white/60">
         <input type="checkbox" checked={register} onChange={e => setRegister(e.target.checked)} />
         {passkeys ? "Also register this device's fingerprint" : "Register this device's fingerprint after unlocking"}</label>}
       {status !== "locked" && status !== "checking" && <p className="text-xs text-red-400">{STATUS_TEXT[status]}</p>}

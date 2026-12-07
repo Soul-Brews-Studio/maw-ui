@@ -31,11 +31,17 @@ async function post(path: string, body: unknown, token?: string): Promise<{ stat
   } catch { return { status: 0, data: { error: "unavailable" } }; }
 }
 
-/** How many passkeys this host has for this dashboard; 0 when none, the host is older, or unreachable. */
-export async function passkeyCount(): Promise<number> {
-  if (!passkeysSupported()) return 0;
+/** What the chosen host offers this dashboard for fingerprints, so the gate can say why there is no fingerprint button:
+ *  "unreachable"  no answer at all: the host is down, a stale saved host, or it does not allow this dashboard's origin
+ *  "unsupported"  it answers but has no passkey routes (an older maw herdr serve), or this browser has no WebAuthn
+ *  "ready"        the number of passkeys it keeps for this dashboard (0: none registered yet) */
+export type PasskeyHost = { kind: "ready"; count: number } | { kind: "unsupported" } | { kind: "unreachable" };
+
+export async function passkeyHost(): Promise<PasskeyHost> {
   const r = await post("login/options", {});
-  return r.status === 200 && Array.isArray(r.data.allowCredentials) ? r.data.allowCredentials.length : 0;
+  if (r.status === 0) return { kind: "unreachable" };
+  if (r.status !== 200 || !Array.isArray(r.data.allowCredentials) || !passkeysSupported()) return { kind: "unsupported" };
+  return { kind: "ready", count: r.data.allowCredentials.length };
 }
 
 type Outcome = { ok: true } | { ok: false; error: string };
