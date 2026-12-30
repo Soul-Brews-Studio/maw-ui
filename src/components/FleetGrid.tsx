@@ -1,4 +1,5 @@
 import { memo, useMemo, useState, useEffect, useRef, useCallback } from "react";
+import { sessionLabel } from "../lib/sessionLabels";
 import { HoverPreviewCard } from "./HoverPreviewCard";
 import { MiniPreview } from "./MiniPreview";
 import { StageSection } from "./StageSection";
@@ -423,7 +424,7 @@ export const FleetGrid = memo(function FleetGrid({
   const visualRooms = useMemo((): VRoom[] => {
     return sorted.map(s => {
       const st = roomStyle(s.name); const ra = sessionAgents.get(s.name) || []; const ba = ra.filter(a => a.status === "busy");
-      return { key: s.name, label: s.name, accent: st.accent, floor: st.floor, agents: ra, hasBusy: ba.length > 0, busyCount: ba.length };
+      return { key: s.name, label: sessionLabel(s.name) ?? s.name, accent: st.accent, floor: st.floor, agents: ra, hasBusy: ba.length > 0, busyCount: ba.length };
     });
   }, [sorted, sessionAgents]);
 

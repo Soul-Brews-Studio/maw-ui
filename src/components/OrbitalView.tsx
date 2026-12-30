@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef, useEffect, useState } from "react";
+import { placeOf, sessionLabel } from "../lib/sessionLabels";
 import { roomStyle, agentColor } from "../lib/constants";
 import { AgentAvatar } from "./AgentAvatar";
 import type { Session, AgentState } from "../lib/types";
@@ -135,7 +136,7 @@ export const OrbitalView = memo(function OrbitalView({ sessions, agents, connect
                         <span className="text-[9px] font-semibold text-center leading-tight max-w-[48px] truncate" style={{ color: accent }}>
                           {win.name.replace(/-oracle$/, "").replace(/-/g, " ")}
                         </span>
-                        <span className="text-[8px] text-white/30 mt-0.5">{session.name}:{win.index}</span>
+                        <span className="text-[8px] text-white/30 mt-0.5 max-w-[52px] truncate">{placeOf({ session: session.name, target })}</span>
                       </div>
                     </div>
                   );
@@ -164,7 +165,7 @@ export const OrbitalView = memo(function OrbitalView({ sessions, agents, connect
                 className="text-[12px] tracking-[2px] uppercase py-2 mb-3 border-b border-white/[0.06]"
                 style={{ color: style.accent }}
               >
-                {session.name}
+                {sessionLabel(session.name) ?? session.name}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {session.windows.map(win => {
@@ -192,7 +193,7 @@ export const OrbitalView = memo(function OrbitalView({ sessions, agents, connect
                           }}
                         />
                         <span className="text-[14px] font-semibold" style={{ color: accent }}>{win.name}</span>
-                        <span className="text-[11px] text-white/30 ml-auto font-mono">{target}</span>
+                        <span className="text-[11px] text-white/30 ml-auto font-mono truncate">{placeOf({ session: session.name, target })}</span>
                       </div>
                       <div className="text-[11px] font-mono text-white/30 h-8 overflow-hidden truncate">
                         {agent?.preview || ""}

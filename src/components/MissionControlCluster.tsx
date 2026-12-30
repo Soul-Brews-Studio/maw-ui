@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { placeOf } from "../lib/sessionLabels";
 import { AgentAvatar } from "./AgentAvatar";
 import type { AgentState } from "../lib/types";
 import type { Team } from "./TeamPanel";
@@ -151,7 +152,7 @@ export const MissionControlCluster = memo(function MissionControlCluster({
                   )}
                   <text x={0} y={-38} textAnchor="middle" fill={s.style.accent} fontSize={8}
                     fontFamily="'SF Mono', monospace" opacity={0.7}>
-                    {agent.status} · {agent.target}
+                    {agent.status} · {placeOf(agent)}
                   </text>
                 </g>
               );

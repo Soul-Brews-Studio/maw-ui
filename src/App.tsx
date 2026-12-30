@@ -118,13 +118,7 @@ function FloatingButtons() {
 }
 import { useFleetStore } from "./lib/store";
 import type { AgentState } from "./lib/types";
-
-function parseHash(raw: string): { view: string; agentName: string | null } {
-  const parts = raw.split("/");
-  const view = parts[0] || "mission";
-  const agentName = parts[1] || null;
-  return { view, agentName };
-}
+import { parseHash } from "./lib/hashRoute";
 
 function useHashRoute() {
   const lastView = useFleetStore((s) => s.lastView);
