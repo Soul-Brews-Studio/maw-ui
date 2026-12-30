@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { COLOR } from "../lib/paneState";
 import { agentColor } from "../lib/constants";
 
 /** Shared chibi SVG avatar — same look as AgentAvatar but standalone */
@@ -55,7 +56,7 @@ export const ChibiPortrait = memo(function ChibiPortrait({ name, size = 80, stat
       {/* Antenna */}
       {hasAntenna && <>
         <line x1={0} y1={-30} x2={0} y2={-40} stroke="#888" strokeWidth={1.5} />
-        <circle cx={0} cy={-42} r={3} fill={isBusy ? "#fdd835" : "#4caf50"} className={isBusy ? "cp-pulse" : ""} />
+        <circle cx={0} cy={-42} r={3} fill={isBusy ? COLOR.busy : COLOR.ready} className={isBusy ? "cp-pulse" : ""} />
       </>}
       {/* Eyes */}
       {eyeStyle === 0 && <>

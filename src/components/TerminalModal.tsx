@@ -3,7 +3,7 @@ import type { AgentState } from "../lib/types";
 import { canControl } from "../lib/controls";
 import { uploadTerminalImage } from "../lib/terminalImageUpload";
 import type { XTerminalHandle } from "./XTerminal";
-import { WAITS } from "../lib/paneState";
+import { INK } from "../lib/paneState";
 
 const XTerminal = lazy(() => import("./XTerminal").then(m => ({ default: m.XTerminal })));
 
@@ -21,10 +21,7 @@ function cleanName(name: string) {
 }
 
 const STATUS_DOT: Record<string, string> = {
-  busy: "#fdd835",
-  ready: "#4caf50",
-  idle: "#666",
-  waiting: WAITS.color,
+  ...INK,
 };
 
 export function TerminalModal({ agent, send, onClose, onNavigate, onSelectSibling, siblings }: TerminalModalProps) {

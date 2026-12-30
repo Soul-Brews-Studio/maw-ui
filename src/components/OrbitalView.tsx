@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef, useEffect, useState } from "react";
+import { COLOR } from "../lib/paneState";
 import { placeOf, sessionLabel } from "../lib/sessionLabels";
 import { roomStyle, agentColor } from "../lib/constants";
 import { AgentAvatar } from "./AgentAvatar";
@@ -188,8 +189,8 @@ export const OrbitalView = memo(function OrbitalView({ sessions, agents, connect
                         <span
                           className="w-[7px] h-[7px] rounded-full flex-shrink-0"
                           style={{
-                            background: agent?.status === "busy" ? "#4caf50" : "#333",
-                            boxShadow: agent?.status === "busy" ? "0 0 6px rgba(76,175,80,0.5)" : undefined,
+                            background: COLOR[agent?.status ?? "idle"],
+                            boxShadow: agent?.status === "busy" ? `0 0 6px ${COLOR.busy}80` : undefined,
                           }}
                         />
                         <span className="text-[14px] font-semibold" style={{ color: accent }}>{win.name}</span>

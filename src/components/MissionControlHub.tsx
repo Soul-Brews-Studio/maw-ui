@@ -2,7 +2,7 @@ import { memo, useRef } from "react";
 import { AgentAvatar } from "./AgentAvatar";
 import { roomStyle } from "../lib/constants";
 import type { AgentState } from "../lib/types";
-import { WAITS } from "../lib/paneState";
+import { COLOR } from "../lib/paneState";
 
 interface MissionControlHubProps {
   agents: AgentState[];
@@ -25,7 +25,7 @@ export const MissionControlHub = memo(function MissionControlHub({
 
   return (
     <>
-      <circle cx={600} cy={500} r={hubR} fill="none" stroke={hasStage ? "#ffa726" : "#26c6da"} strokeWidth={hasStage ? 1.5 : 1} opacity={hasStage ? 0.3 : 0.15} />
+      <circle cx={600} cy={500} r={hubR} fill="none" stroke={hasStage ? COLOR.busy : "#26c6da"} strokeWidth={hasStage ? 1.5 : 1} opacity={hasStage ? 0.3 : 0.15} />
       {!hasStage ? (
         <>
           <circle cx={600} cy={500} r={7} fill="#26c6da" opacity={0.4} />
@@ -34,9 +34,9 @@ export const MissionControlHub = memo(function MissionControlHub({
         </>
       ) : (
         <>
-          <text x={600} y={500 - hubR + 16} textAnchor="middle" fill="#ffa726" fontSize={10} opacity={0.7}
+          <text x={600} y={500 - hubR + 16} textAnchor="middle" fill={COLOR.busy} fontSize={10} opacity={0.7}
             fontFamily="'SF Mono', monospace" letterSpacing={3}>ON STAGE</text>
-          <text x={600 + 38} y={500 - hubR + 17} textAnchor="start" fill="#ffa726" fontSize={9} opacity={0.5}
+          <text x={600 + 38} y={500 - hubR + 17} textAnchor="start" fill={COLOR.busy} fontSize={9} opacity={0.5}
             fontFamily="'SF Mono', monospace">{stageAgents.length}</text>
           {stageAgents.map((a, i) => {
             const cols = Math.min(stageAgents.length, 4);
@@ -54,7 +54,7 @@ export const MissionControlHub = memo(function MissionControlHub({
                   pinnedByUser.current = true;
                   setPinnedPreview({ agent: a, room: { label: room.label, accent: room.accent }, pos, svgX: ax, svgY: ay });
                 }}>
-                <AgentAvatar name={a.name} target={a.target} status={a.status} preview="" accent={a.status === "waiting" ? WAITS.color : "#ffa726"} onClick={() => {}} />
+                <AgentAvatar name={a.name} target={a.target} status={a.status} preview="" accent={COLOR[a.status]} onClick={() => {}} />
               </g>
             );
           })}

@@ -11,7 +11,7 @@ import { canControl } from "../lib/controls";
 import { useAgentPreview } from "../lib/previewStore";
 import { useFeedStatusStore, useLiveStatus, useAllStatuses } from "../lib/feedStatusStore";
 import type { AgentState, Session, AgentEvent, PaneStatus } from "../lib/types";
-import { WAITS } from "../lib/paneState";
+import { WAITS, INK, TINT } from "../lib/paneState";
 
 // ─── Token types ────────────────────────────────────────────────────
 interface TokenSession {
@@ -61,11 +61,11 @@ function timeAgo(ts: number): string {
 }
 
 const STATUS_CONFIG: Record<PaneStatus, { color: string; bg: string; glow: string; label: string; dot: string }> = {
-  busy:    { color: "#fbbf24", bg: "rgba(251,191,36,0.12)", glow: "0 0 8px rgba(251,191,36,0.4)", label: "BUSY",    dot: "bg-amber-400 animate-pulse shadow-[0_0_6px_#ffa726]" },
-  ready:   { color: "#22c55e", bg: "rgba(34,197,94,0.10)",  glow: "0 0 6px rgba(34,197,94,0.3)",  label: "READY",   dot: "bg-emerald-400 shadow-[0_0_4px_#4caf50]" },
+  busy:    { color: INK.busy, bg: TINT.busy, glow: `0 0 8px ${TINT.busy}`, label: "BUSY",    dot: "bg-[#E5B454]" },
+  ready:   { color: INK.ready, bg: TINT.ready, glow: "none",  label: "READY",   dot: "bg-[#5CC3CE]" },
   idle:    { color: "#64748b", bg: "rgba(100,116,139,0.06)", glow: "none",                         label: "IDLE",    dot: "bg-white/20" },
   crashed: { color: "#ef4444", bg: "rgba(239,68,68,0.14)",  glow: "0 0 8px rgba(239,68,68,0.4)",  label: "CRASHED", dot: "bg-red-500 animate-pulse shadow-[0_0_6px_#ef4444]" },
-  waiting: { color: WAITS.color, bg: "rgba(255,82,82,0.14)", glow: "0 0 8px rgba(255,82,82,0.4)", label: "WAITS FOR YOU", dot: "bg-red-400 animate-pulse" },
+  waiting: { color: WAITS.color, bg: WAITS.bg, glow: `0 0 8px ${WAITS.bg}`, label: "WAITS FOR YOU", dot: "bg-[#FF7A2F] animate-pulse" },
 };
 
 // ─── Status Overview Panel ──────────────────────────────────────────
@@ -180,13 +180,13 @@ function StatusOverview({ agents, feedActive, agentFeedLog, onSelectAgent, send 
           {busyCount > 0 && (
             <span className="flex items-center gap-1.5 text-xs font-mono">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_6px_#ffa726]" />
-              <span className="text-amber-400 font-bold">{busyCount}</span>
+              <span className="font-bold" style={{ color: INK.busy }}>{busyCount}</span>
               <span className="text-white/25">busy</span>
             </span>
           )}
           <span className="flex items-center gap-1.5 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span className="text-emerald-400 font-bold">{readyCount}</span>
+            <span className="font-bold" style={{ color: INK.ready }}>{readyCount}</span>
             <span className="text-white/25">ready</span>
           </span>
           <span className="flex items-center gap-1.5 text-xs font-mono">
