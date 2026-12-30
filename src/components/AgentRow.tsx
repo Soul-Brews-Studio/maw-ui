@@ -1,4 +1,5 @@
 import { memo, useCallback, useRef, useState, useEffect } from "react";
+import { personButton } from "../lib/personButton";
 import { canControl } from "../lib/controls";
 import { AgentAvatar } from "./AgentAvatar";
 import { MiniMonitor } from "./MiniMonitor";
@@ -320,7 +321,7 @@ export const AgentRow = memo(function AgentRow({
           className="flex items-center gap-4 px-6 py-2 transition-all duration-300 cursor-pointer hover:bg-white/[0.03]"
           style={{ borderBottom: !isLast ? "1px solid rgba(255,255,255,0.03)" : "none", opacity: 0.35 }}
           onClick={(e) => onAgentClick(agent, accent, roomLabel, e)}
-          role="button" tabIndex={0} aria-label={`${agent.name} - sleeping`}
+          {...personButton(agent)}
         >
           <div className="flex-shrink-0" style={{ width: 28, height: 28 }}>
             <svg viewBox="-40 -50 80 80" width={28} height={28} overflow="visible" style={{ filter: "grayscale(1)" }}>
@@ -353,8 +354,7 @@ export const AgentRow = memo(function AgentRow({
           background: isBusy ? `${accent}06` : "transparent",
         }}
         onClick={(e) => onAgentClick(agent, accent, roomLabel, e)}
-        role="button" tabIndex={0} aria-label={`${agent.name} - ${agent.status}`}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") e.preventDefault(); }}
+        {...personButton(agent)}
       >
         {/* Avatar */}
         <div
