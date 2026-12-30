@@ -101,8 +101,8 @@ export const AgentAvatar = memo(function AgentAvatar({ name, target, status, pre
         fill={status === "idle" ? "#333" : fx.color}
         opacity={status === "idle" ? 0.3 : 0.2} />
 
-      {/* Chibi body group — spins when busy or compacting */}
-      <g style={(fx.typing || isCompacting) ? { animation: "chibi-spin 3s ease-in-out infinite", transformOrigin: "0 0" } : {}}>
+      {/* Chibi body group — hops when busy or compacting */}
+      <g style={(fx.typing || isCompacting) ? { animation: "chibi-hop 1.6s ease-in-out infinite" } : {}}>
 
       {/* === CHIBI BODY (small hoodie) === */}
       <rect x={-12} y={6} width={24} height={18} rx={8}
@@ -224,7 +224,7 @@ export const AgentAvatar = memo(function AgentAvatar({ name, target, status, pre
       <ellipse cx={-7} cy={29} rx={3.5} ry={2} fill="#333" />
       <ellipse cx={7} cy={29} rx={3.5} ry={2} fill="#333" />
 
-      </g>{/* end chibi-spin group */}
+      </g>{/* end chibi-hop group */}
 
       {/* Waits for the person: a question mark, not only a colour */}
       {status === "waiting" && (

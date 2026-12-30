@@ -14,7 +14,7 @@ export const BottomStats = memo(function BottomStats({ agents }: BottomStatsProp
   const idleCount = agents.filter((a) => a.status === "idle").length;
 
   return (
-    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-6 px-6 py-2 rounded-xl bg-black/40 backdrop-blur border border-white/[0.04]">
+    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-6 px-6 py-2 rounded-xl bg-black/80 border border-white/[0.04]">
       {waitCount > 0 && (
         <span className="flex items-center gap-1.5" style={{ color: WAITS.color }}>
           <span className="w-2 h-2 rounded-full" style={{ background: WAITS.color }} />
