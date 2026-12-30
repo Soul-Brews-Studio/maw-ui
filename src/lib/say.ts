@@ -18,6 +18,8 @@ export function rememberStates(sessions: readonly Session[]): void {
 export const asks = (target: string): boolean => states.get(target) === "blocked";
 const DIGIT = /^[0-9]$/;
 export const isAnswer = (text: string): boolean => DIGIT.test(text.trim());
+/** "/recap" and "exit" are words, Esc and Tab are keys: a question offers no button that types words into it. */
+export const hasWords = (text: string): boolean => /[a-z]\r$/i.test(text);
 /** Words for somebody who waits for an answer must not be sent. */
 export const holdsBack = (target: string, text: string): boolean => asks(target) && !!text.trim() && !isAnswer(text);
 

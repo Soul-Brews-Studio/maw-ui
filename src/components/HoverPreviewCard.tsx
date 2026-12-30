@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, memo } from "react";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { agentColor, PREVIEW_CARD } from "../lib/constants";
-import { asks, holdsBack, keys, line } from "../lib/say";
+import { asks, hasWords, holdsBack, keys, line } from "../lib/say";
 import { subscribeCapture } from "../lib/capturePoller";
 import { useAgentPreview } from "../lib/previewStore";
 import type { AgentState, AgentEvent } from "../lib/types";
@@ -577,7 +577,7 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
             { label: "Ctrl+C", text: "\x03", color: "#ef5350" },
             { label: "Ctrl+Z", text: "\x1a", color: "#ffa726" },
             { label: "exit", text: "exit\r", color: "#94A3B8" },
-          ].map(cmd => (
+          ].filter(cmd => !waits || !hasWords(cmd.text)).map(cmd => (
             <button
               key={cmd.label}
               onMouseDown={(e) => e.stopPropagation()}
