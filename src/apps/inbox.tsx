@@ -3,7 +3,8 @@ import { useFleetStore } from "../lib/store";
 import { agentColor } from "../lib/constants";
 import { asks, holdsBack, reply as sayReply } from "../lib/say";
 import { useState, useRef, useCallback } from "react";
-import type { AskItem } from "../lib/types";
+import type { AgentState, AskItem } from "../lib/types";
+import { openAsks, WhoWaits, whoWaits } from "../components/WhoWaits";
 
 function timeAgo(ts: number): string {
   const s = Math.round((Date.now() - ts) / 1000);
@@ -75,18 +76,19 @@ function AskCard({ ask, send }: { ask: AskItem; send: (msg: object) => void }) {
   );
 }
 
-function InboxContent({ send }: { send: (msg: object) => void }) {
+function InboxContent({ agents, send, onOpen }: { agents: AgentState[]; send: (msg: object) => void; onOpen: (agent: AgentState) => void }) {
   const asks = useFleetStore((s) => s.asks);
-  const pending = asks.filter((a) => !a.dismissed);
+  const pending = openAsks(asks, agents);
+  const open = pending.length + whoWaits(agents).length;
   const dismissed = asks.filter((a) => a.dismissed).slice(0, 10);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <h1 className="text-lg font-bold tracking-wider text-cyan-400 uppercase mb-6">
-        Inbox {pending.length > 0 && <span className="text-red-400">({pending.length})</span>}
+        Inbox {open > 0 && <span className="text-red-400">({open})</span>}
       </h1>
 
-      {pending.length === 0 && (
+      {open === 0 && (
         <div className="text-center py-16">
           <p className="text-white/30 text-sm">No pending asks</p>
           <p className="text-white/15 text-[11px] mt-1">Agents will appear here when they need input</p>
@@ -94,6 +96,7 @@ function InboxContent({ send }: { send: (msg: object) => void }) {
       )}
 
       <div className="flex flex-col gap-3">
+        <WhoWaits agents={agents} send={send} onOpen={onOpen} />
         {pending.map((ask) => <AskCard key={ask.id} ask={ask} send={send} />)}
       </div>
 
@@ -117,6 +120,6 @@ function InboxContent({ send }: { send: (msg: object) => void }) {
 
 export default () => (
   <AppShell view="inbox">
-    {(ctx) => <InboxContent send={ctx.send} />}
+    {(ctx) => <InboxContent agents={ctx.agents} send={ctx.send} onOpen={ctx.onSelectAgent} />}
   </AppShell>
 );

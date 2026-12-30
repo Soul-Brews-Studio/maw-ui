@@ -2,7 +2,8 @@ import { memo, useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useFleetStore } from "../lib/store";
 import { agentColor } from "../lib/constants";
 import { asks, holdsBack, reply as sayReply } from "../lib/say";
-import type { AskItem } from "../lib/types";
+import type { AgentState, AskItem } from "../lib/types";
+import { openAsks, WhoWaits, whoWaits } from "./WhoWaits";
 import { useVisibleInterval, isVisible } from "../lib/visibility";
 import { ageLabel, fetchCrossTeamQueue, type CrossTeamQueueItem, type CrossTeamQueueResponse, type QueueTeam } from "../lib/crossTeamQueue";
 
@@ -169,9 +170,12 @@ function CrossTeamSection() {
   </section>;
 }
 
-export const InboxOverlay = memo(function InboxOverlay({ send, onClose }: { send: (msg: object) => void; onClose: () => void }) {
+export const InboxOverlay = memo(function InboxOverlay({ agents, send, onOpen, onClose }: { agents: AgentState[]; send: (msg: object) => void; onOpen: (agent: AgentState) => void; onClose: () => void }) {
   const asks = useFleetStore((s) => s.asks);
-  const pending = asks.filter((a) => !a.dismissed);
+  const pending = openAsks(asks, agents);
+  const waiting = whoWaits(agents).length;
+  const open = pending.length + waiting;
+  const onOpenAgent = useCallback((agent: AgentState) => { onClose(); onOpen(agent); }, [onClose, onOpen]);
   const dismissed = asks.filter((a) => a.dismissed).slice(0, 5);
 
   // Escape to close
@@ -192,14 +196,14 @@ export const InboxOverlay = memo(function InboxOverlay({ send, onClose }: { send
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
           <h2 className="text-sm font-bold tracking-wider text-cyan-400 uppercase">
-            Inbox {pending.length > 0 && <span className="text-red-400">({pending.length})</span>}
+            Inbox {open > 0 && <span className="text-red-400">({open})</span>}
           </h2>
           <button onClick={onClose} aria-label="Close inbox" className="text-white/30 hover:text-white/60 text-lg leading-none px-1">&times;</button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4">
-          {pending.length === 0 && (
+          {open === 0 && (
             <div className="text-center py-10">
               <p className="text-white/30 text-sm">No pending asks</p>
               <p className="text-white/15 text-[11px] mt-1">Agents will appear here when they need input</p>
@@ -207,6 +211,7 @@ export const InboxOverlay = memo(function InboxOverlay({ send, onClose }: { send
           )}
 
           <div className="flex flex-col gap-3">
+            <WhoWaits agents={agents} send={send} onOpen={onOpenAgent} />
             {pending.map((ask) => (
               <AskCard key={ask.id} ask={ask} send={send} onClose={onClose} />
             ))}

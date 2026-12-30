@@ -12,6 +12,7 @@ import { OPEN_MODE } from "../lib/api";
 import { useSessions } from "../hooks/useSessions";
 import { useFleetStore } from "../lib/store";
 import { StatusBar } from "../components/StatusBar";
+import { openAsks, whoWaits } from "../components/WhoWaits";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { setSoundMuted } from "../lib/sounds";
 import type { AgentState } from "../lib/types";
@@ -52,7 +53,8 @@ export function AppShell({ view, fullHeight, children }: AppShellProps) {
   const httpHealth = useHttpHealth();
   // Only claim "HTTP works, but the socket is refused" when HTTP really is fine.
   const refusalVisible = wsRefused && httpHealth.healthy;
-  const askCount = useFleetStore((s) => s.asks.filter((a) => !a.dismissed).length);
+  const asks = useFleetStore((s) => s.asks);
+  const askCount = openAsks(asks, agents).length + whoWaits(agents).length;
 
   const onSelectAgent = useCallback((agent: AgentState) => {
     send({ type: "select", target: agent.target });
