@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { placeOf } from "../lib/sessionLabels";
 import { useWebSocket } from "../hooks/useWebSocket";
 import { useSessions } from "../hooks/useSessions";
 import { useFleetStore } from "../lib/store";
@@ -147,7 +148,7 @@ function TerminalPanel({ agent, send }: { agent: AgentState; send: (msg: object)
         <ChibiPortrait name={agent.name} size={48} status={chibiStatus(agent.status)} />
         <div className="flex-1 min-w-0">
           <div className="text-sm font-bold capitalize" style={{ color }}>{name}</div>
-          <div className="text-[10px] text-white/30 font-mono">{agent.target}</div>
+          <div className="text-[10px] text-white/30 font-mono">{placeOf(agent)}</div>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full" style={{ background: STATUS[agent.status]?.bg, color: STATUS[agent.status]?.color }}>
           <div className="w-2 h-2 rounded-full" style={{ background: STATUS[agent.status]?.color }} />

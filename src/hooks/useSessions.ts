@@ -13,6 +13,7 @@ import { acceptFeedEvent } from "../lib/feedEventOrder";
 import type { AskType } from "../lib/types";
 import { wsServerError } from "../lib/wsServerError";
 import { isRemoteSource } from "../lib/source";
+import { withNames } from "../lib/paneName";
 import { rememberSessionLabels } from "../lib/sessionLabels";
 
 const BUSY_TIMEOUT = 15_000; // 15s without feed → ready
@@ -73,6 +74,8 @@ export function useSessions() {
   /** Resolve feed event → agent. Uses project field for worktree-aware matching (case-insensitive).
    *  KEY: worktree events NEVER fall back to main oracle window — prevents cross-contamination. */
   const resolveAgentFromFeed = useCallback((event: FeedEvent): AgentState | undefined => {
+    const exact = event.target && agentsRef.current.find(a => a.target === event.target);
+    if (exact) return exact;
     const project = event.project;
     const wtMatch = project.match(/[.-]wt-(?:\d+-)?(.+)$/);
     if (wtMatch) {
@@ -207,7 +210,7 @@ export function useSessions() {
       setServerError(error);
     } else if (data.type === "sessions") {
       setServerError(null);
-      const next = (data.sessions as Session[]).filter(s => !s.name.startsWith("maw-pty-"));
+      const next = withNames((data.sessions as Session[]).filter(s => !s.name.startsWith("maw-pty-")));
       // Server pushes sessions every 2s whether or not anything changed
       // (verified: 23/23 identical payloads in 45s). Skip identical pushes —
       // a fresh array here re-renders every session-consuming view (#70).

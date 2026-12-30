@@ -1,4 +1,5 @@
 import { memo, useState } from "react";
+import { placeOf } from "../lib/sessionLabels";
 import { AgentAvatar } from "./AgentAvatar";
 import type { AgentState } from "../lib/types";
 import { useAgentPreview } from "../lib/previewStore";
@@ -49,7 +50,7 @@ export const AgentCard = memo(function AgentCard({ agent, accent, onClick }: Age
         >
           <div className="text-sm font-bold" style={{ color: accent }}>{displayName}</div>
           <div className="text-xs text-white/70 mt-0.5">
-            {agent.status} · {agent.target}
+            {agent.status} · {placeOf(agent)}
           </div>
           {preview && (
             <div className="text-[10px] text-white/50 mt-1 max-w-[250px] truncate">

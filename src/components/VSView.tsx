@@ -1,4 +1,5 @@
 import { memo, useState, useMemo, useCallback } from "react";
+import { sessionLabel } from "../lib/sessionLabels";
 import { VSAgentPanel } from "./VSAgentPanel";
 import { AgentAvatar } from "./AgentAvatar";
 import { agentColor, roomStyle } from "../lib/constants";
@@ -18,7 +19,7 @@ function AgentPicker({ agents, onSelect, onClose }: {
     if (!query.trim()) return agents;
     const q = query.toLowerCase().trim();
     return agents.filter(a => {
-      const haystack = `${a.name} ${a.session} ${a.target}`.toLowerCase();
+      const haystack = `${a.name} ${a.session} ${a.target} ${sessionLabel(a.session) ?? ""}`.toLowerCase();
       return q.split(/\s+/).every(word => haystack.includes(word));
     });
   }, [agents, query]);

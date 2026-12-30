@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { sessionLabel } from "../lib/sessionLabels";
 import { apiFetch } from "../lib/api";
 import { isVisible } from "../lib/visibility";
 import { agentColor, roomStyle, guessCommand } from "../lib/constants";
@@ -102,7 +103,7 @@ const AgentStatusCard = memo(function AgentStatusCard({ agent, feedEvent, onSele
             </span>
           </div>
           <div className="text-[10px] text-white/30 font-mono truncate">
-            {room.label} · {agent.target}
+            {sessionLabel(agent.session) ?? `${room.label} · ${agent.target}`}
           </div>
         </div>
       </div>

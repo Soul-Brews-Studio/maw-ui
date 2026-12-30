@@ -35,6 +35,7 @@ export interface FeedEvent {
   sessionId: string;
   message: string;
   ts: number;
+  target?: string;  // the pane, when the server knows it (names need not be unique)
 }
 
 /**

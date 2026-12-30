@@ -3,6 +3,8 @@ export interface Window {
   name: string;
   active: boolean;
   cwd?: string;
+  status?: string;  // maw herdr serve: working | blocked | done | idle | unknown
+  agent?: string;   // the kind of agent in the pane; absent for a plain shell
 }
 
 export interface Session {
