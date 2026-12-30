@@ -24,7 +24,7 @@ describe("legacy document retirement", () => {
       stdout: "pipe",
     });
     expect(build.exitCode, build.stderr.toString()).toBe(0);
-  }, 30_000);
+  }, 300_000); // a whole build: half a minute on a quiet machine, minutes on a busy one
 
   test("source inventory ships 13 gated documents and retires all four legacy documents", async () => {
     const source = await Bun.file(resolve(root, "vite.config.ts")).text();
