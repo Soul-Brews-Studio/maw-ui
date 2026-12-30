@@ -55,7 +55,7 @@ interface FeedEvent {
 
 interface Session {
   name: string;
-  windows: Array<{ name: string; active: boolean; repo?: string }>;
+  windows: Array<{ name: string; active: boolean; repo?: string; status?: string; agent?: string }>;
 }
 
 // ---- Data hook -----------------------------------------------------------
@@ -215,7 +215,7 @@ function AgentGridPanel({ sessions, onRefresh }: { sessions: Session[]; onRefres
       <div className="flex flex-wrap gap-1">
         {sessions.flatMap((s) =>
           s.windows.map((w) =>
-            READONLY ? (
+            READONLY || w.agent || w.status ? (
               <span
                 key={`${s.name}-${w.name}-${w.repo ?? ""}`}
                 className="px-1.5 py-0.5 rounded text-[10px] font-mono"

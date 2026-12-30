@@ -7,6 +7,7 @@ import { AgentRow } from "./AgentRow";
 import { roomStyle, PREVIEW_CARD, guessCommand } from "../lib/constants";
 import { BottomStats } from "./BottomStats";
 import { useFps } from "./FpsCounter";
+import { broadcastQuestion, canControl } from "../lib/controls";
 import { useFleetStore, RECENT_TTL_MS, type RecentEntry } from "../lib/store";
 import type { AgentState, Session, AgentEvent } from "../lib/types";
 import { describeActivity, type FeedEvent } from "../lib/feed";
@@ -56,8 +57,8 @@ export function BroadcastModal({ agents, onClose }: { agents: AgentState[]; onCl
     rec.onerror = () => setListening(false);
     rec.onend = () => setListening(false);
     recRef.current = rec;
+    // The microphone starts from its own button only
     setTimeout(() => {
-      try { rec.start(); setListening(true); } catch {}
       // Double-focus for mobile keyboard
       inputRef.current?.focus();
       setTimeout(() => { inputRef.current?.click(); inputRef.current?.focus(); }, 100);
@@ -75,6 +76,7 @@ export function BroadcastModal({ agents, onClose }: { agents: AgentState[]; onCl
   const handleSend = async () => {
     const body = text.trim();
     if (!body || sending || targetAgents.length === 0) return;
+    if (!confirm(broadcastQuestion(targetAgents.length, body))) return;
     if (recRef.current && listening) { recRef.current.stop(); setListening(false); }
     setSending(true);
     setResults(targetAgents.map(a => ({ name: a.name, target: a.target, outcome: "queued" })));
@@ -166,15 +168,16 @@ export function FleetControls({ agents, send }: { agents: AgentState[]; send: (m
   const readyCount = agents.filter(a => a.status === "ready").length;
   const idleCount = agents.length - busyCount - readyCount;
 
+  const control = agents.some(canControl);
   const wakeAll = () => {
     for (const a of agents) {
-      if (a.status === "idle") send({ type: "wake", target: a.target, command: guessCommand(a.name) });
+      if (a.status === "idle" && canControl(a)) send({ type: "wake", target: a.target, command: guessCommand(a.name) });
     }
   };
   const sleepAll = () => {
     if (!confirm("Sleep all busy agents?")) return;
     for (const a of agents) {
-      if (a.status === "busy") send({ type: "sleep", target: a.target });
+      if (a.status === "busy" && canControl(a)) send({ type: "sleep", target: a.target });
     }
   };
 
@@ -196,12 +199,12 @@ export function FleetControls({ agents, send }: { agents: AgentState[]; send: (m
           <span className="text-white/30">{idleCount}</span>
         </span>
       )}
-      {idleCount > 0 && (
+      {control && idleCount > 0 && (
         <button className="px-2 py-1 text-[10px] font-mono font-bold rounded-md active:scale-95 transition-all whitespace-nowrap"
           style={{ background: "rgba(34,197,94,0.15)", color: "#22c55e" }}
           onClick={wakeAll} title="Wake all idle agents">Wake</button>
       )}
-      {busyCount > 0 && (
+      {control && busyCount > 0 && (
         <button className="px-2 py-1 text-[10px] font-mono font-bold rounded-md active:scale-95 transition-all whitespace-nowrap"
           style={{ background: "rgba(251,191,36,0.1)", color: "#fbbf24" }}
           onClick={sleepAll} title="Sleep all busy agents">Sleep</button>
@@ -556,7 +559,7 @@ export const FleetGrid = memo(function FleetGrid({
                 <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md" style={{ background: `${style.accent}20`, color: style.accent }}>{vr.agents.length}</span>
                 {vr.hasBusy && <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-amber-400/15 text-amber-400">{vr.busyCount} busy</span>}
                 {/* Room controls */}
-                <div className="flex items-center gap-1.5 ml-2">
+                {vr.agents.some(canControl) && <div className="flex items-center gap-1.5 ml-2">
                   <button title="Sleep all (Ctrl+C)" onClick={(e) => { e.stopPropagation(); sleepRoom(vr.key); }}
                     className="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer transition-all active:scale-90"
                     style={{ background: "rgba(251,191,36,0.12)" }}>
@@ -567,7 +570,7 @@ export const FleetGrid = memo(function FleetGrid({
                     style={{ background: "rgba(239,68,68,0.12)" }}>
                     <svg width={12} height={12} viewBox="0 0 24 24" fill="#ef4444"><rect x={5} y={5} width={14} height={14} rx={2} /></svg>
                   </button>
-                </div>
+                </div>}
                 <svg width={16} height={16} viewBox="0 0 16 16" fill="none" className="ml-auto flex-shrink-0 transition-transform duration-200"
                   style={{ transform: isCollapsed(vr.key) ? "rotate(-90deg)" : "rotate(0deg)" }}>
                   <path d="M4 6l4 4 4-4" stroke={style.accent} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" opacity={0.5} />

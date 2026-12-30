@@ -3,6 +3,8 @@ export interface Window {
   name: string;
   active: boolean;
   cwd?: string;
+  status?: string;  // maw herdr serve: working | blocked | done | idle | unknown
+  agent?: string;   // the kind of agent in the pane; absent for a plain shell
 }
 
 export interface Session {
@@ -25,6 +27,7 @@ export interface AgentState {
   project?: string;
   cwd?: string;
   source?: string;  // peer URL for federated agents, undefined = local
+  agent?: string;   // the kind of agent, when the server tells: then "idle" means free, not asleep
 }
 
 export interface AgentEvent {

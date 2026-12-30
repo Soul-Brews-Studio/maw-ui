@@ -304,6 +304,7 @@ export function useSessions() {
           status: statuses[key] || "idle",
           project,
           cwd: w.cwd,
+          agent: w.agent,
           source: isRemoteSource(s.source) ? s.source : undefined,
         };
       })

@@ -5,6 +5,7 @@ import { agentColor, roomStyle, guessCommand } from "../lib/constants";
 import { AgentAvatar } from "./AgentAvatar";
 import { describeActivity, type FeedEvent } from "../lib/feed";
 import { useFleetStore } from "../lib/store";
+import { canControl } from "../lib/controls";
 import { useAgentPreview } from "../lib/previewStore";
 import { useFeedStatusStore, useLiveStatus, useAllStatuses } from "../lib/feedStatusStore";
 import type { AgentState, Session, AgentEvent, PaneStatus } from "../lib/types";
@@ -380,7 +381,7 @@ function CommandCenter({ agents, send }: { agents: AgentState[]; send: (msg: obj
 
       {/* Quick actions */}
       <div className="flex flex-wrap gap-2">
-        {quickActions.map(qa => (
+        {quickActions.filter(q => q.label.startsWith("/") || agents.some(canControl)).map(qa => (
           <button
             key={qa.label}
             className="px-3 py-2 rounded-lg text-xs font-mono font-bold active:scale-95 transition-all flex items-center gap-1.5"
