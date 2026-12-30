@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, memo } from "react";
+import { placeOf } from "../lib/sessionLabels";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { agentColor, PREVIEW_CARD } from "../lib/constants";
 import { subscribeCapture } from "../lib/capturePoller";
@@ -223,7 +224,7 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
           <span className="text-[9px] font-mono shrink-0" style={{ color: statusColor }}>
             {STATUS_LABELS[agent.status]}
           </span>
-          <span className="text-[8px] text-white/25 font-mono shrink-0 ml-auto">{agent.target}</span>
+          <span className="text-[8px] text-white/25 font-mono shrink-0 ml-auto">{placeOf(agent)}</span>
           {pinned && onClose && (
             <button
               onClick={onClose}
@@ -384,7 +385,7 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
           <span className="text-[10px] text-white/40 font-mono">{roomLabel}</span>
         </div>
 
-        <span className="mt-1 text-[9px] text-white/25 font-mono">{agent.target}</span>
+        <span className="mt-1 text-[9px] text-white/25 font-mono">{placeOf(agent)}</span>
       </div>
       )}
 

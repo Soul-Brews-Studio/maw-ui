@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useRef, useMemo } from "react";
+import { sessionLabel } from "../lib/sessionLabels";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { roomStyle, agentColor } from "../lib/constants";
 import { subscribeCapture, fetchCaptureOnce } from "../lib/capturePoller";
@@ -122,7 +123,7 @@ const OverviewTile = memo(function OverviewTile({
             {shortcutKey}
           </kbd>
         )}
-        {!compact && <span className="text-[9px] font-mono text-white/25">{agent.session}</span>}
+        {!compact && <span className="text-[9px] font-mono text-white/25 truncate">{sessionLabel(agent.session) ?? agent.session}</span>}
         {!compact && repoFromCwd(agent.cwd) && (
           <a
             href={`${STUDIO_BASE}/repo/${repoFromCwd(agent.cwd)}`}

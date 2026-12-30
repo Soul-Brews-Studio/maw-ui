@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { placeOf, sessionLabel } from "../lib/sessionLabels";
 import { ansiToHtml } from "../lib/ansi";
 import { roomStyle } from "../lib/constants";
 import { openWs } from "../lib/api";
@@ -289,7 +290,7 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
           return (
             <div key={session.name} className="py-1">
               <div className="px-4 py-1 text-[10px] uppercase tracking-[1px]" style={{ color: style.accent + "80" }}>
-                {session.name}
+                {sessionLabel(session.name) ?? session.name}
               </div>
               {session.windows.map(w => {
                 const target = `${session.name}:${w.index}`;
@@ -351,7 +352,7 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
             <button className="text-lg text-white/60" onClick={() => setDrawerOpen(true)} aria-label="Open terminal sessions">☰</button>
           )}
           <span className="text-xs font-mono text-white/40">{selectedName || "select a window"}</span>
-          {selectedTarget && <span className="text-[10px] font-mono text-white/20">{selectedTarget}</span>}
+          {selectedTarget && <span className="text-[10px] font-mono text-white/20 truncate">{placeOf({ session: selectedTarget.replace(/:\d+$/, ""), target: selectedTarget })}</span>}
           <span className="ml-auto text-[10px] font-mono" style={{ color: connected ? "#4caf50" : "#ef5350" }}>
             {connected ? "live" : "reconnecting"}
           </span>

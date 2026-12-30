@@ -13,6 +13,7 @@ import { acceptFeedEvent } from "../lib/feedEventOrder";
 import type { AskType } from "../lib/types";
 import { wsServerError } from "../lib/wsServerError";
 import { isRemoteSource } from "../lib/source";
+import { withNames } from "../lib/paneName";
 import { rememberSessionLabels } from "../lib/sessionLabels";
 import { isShell, statesOf } from "../lib/paneState";
 
@@ -216,7 +217,7 @@ export function useSessions() {
       setServerError(error);
     } else if (data.type === "sessions") {
       setServerError(null);
-      const next = (data.sessions as Session[]).filter(s => !s.name.startsWith("maw-pty-"));
+      const next = withNames((data.sessions as Session[]).filter(s => !s.name.startsWith("maw-pty-")));
       // Server pushes sessions every 2s whether or not anything changed
       // (verified: 23/23 identical payloads in 45s). Skip identical pushes —
       // a fresh array here re-renders every session-consuming view (#70).

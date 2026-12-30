@@ -11,3 +11,6 @@ export function rememberSessionLabels(sessions: readonly { name: string; label?:
 }
 
 export const sessionLabel = (name: string): string | undefined => labels.get(name);
+
+/** Where somebody sits, for the eye: the room's label, else the tmux address as before. */
+export const placeOf = (a: { session: string; target: string }): string => sessionLabel(a.session) ?? a.target;
