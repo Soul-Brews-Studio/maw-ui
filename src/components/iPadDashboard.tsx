@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { placeOf } from "../lib/sessionLabels";
 import { useWebSocket } from "../hooks/useWebSocket";
 import { useSessions } from "../hooks/useSessions";
 import { useFleetStore } from "../lib/store";
@@ -10,6 +11,7 @@ import { apiFetch } from "../lib/api";
 import { isVisible } from "../lib/visibility";
 import { useDevice } from "../hooks/useDevice";
 import { FULL_COMMANDS } from "../quickCommands";
+import { canControl } from "../lib/controls";
 import type { AgentState, PaneStatus } from "../lib/types";
 import { WAITS, INK, TINT } from "../lib/paneState";
 
@@ -150,7 +152,7 @@ function TerminalPanel({ agent, send }: { agent: AgentState; send: (msg: object)
         <ChibiPortrait name={agent.name} size={48} status={chibiStatus(agent.status)} />
         <div className="flex-1 min-w-0">
           <div className="text-sm font-bold capitalize" style={{ color }}>{name}</div>
-          <div className="text-[10px] text-white/30 font-mono">{agent.target}</div>
+          <div className="text-[10px] text-white/30 font-mono">{placeOf(agent)}</div>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full" style={{ background: STATUS[agent.status]?.bg, color: STATUS[agent.status]?.color }}>
           <div className="w-2 h-2 rounded-full" style={{ background: STATUS[agent.status]?.color }} />
@@ -165,7 +167,7 @@ function TerminalPanel({ agent, send }: { agent: AgentState; send: (msg: object)
 
       {/* Quick commands — touch-friendly 48px buttons */}
       <div className="flex items-center gap-2 px-3 py-2 flex-shrink-0 overflow-x-auto" style={{ background: "#0a0a12", borderTop: "1px solid rgba(255,255,255,0.04)", touchAction: "pan-x" }}>
-        {FULL_COMMANDS.map(cmd => (
+        {FULL_COMMANDS.filter(cmd => !cmd.action || canControl(agent)).map(cmd => (
           <button key={cmd.label} onClick={() => {
             if (cmd.action === "restart") { if (confirm(`Restart ${name}?`)) send({ type: "restart", target: agent.target }); }
             else if (cmd.action) send({ type: cmd.action, target: agent.target });

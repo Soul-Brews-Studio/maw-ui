@@ -1,4 +1,5 @@
 import { memo, useCallback, useRef, useState, useEffect } from "react";
+import { canControl } from "../lib/controls";
 import { AgentAvatar } from "./AgentAvatar";
 import { MiniMonitor } from "./MiniMonitor";
 import type { AgentState } from "../lib/types";
@@ -6,6 +7,7 @@ import type { FeedLogEntry } from "./FleetGrid";
 import type { Team } from "./TeamPanel";
 import { COLOR_MAP } from "./TeamPanel";
 import { guessCommand } from "../lib/constants";
+import { asks, holdsBack, reply } from "../lib/say";
 import { useAgentPreview } from "../lib/previewStore";
 import { statusWord, INK, TINT } from "../lib/paneState";
 
@@ -37,13 +39,14 @@ function AgentControls({ agent, displayName, accent, inputOpen, send, onMic }: {
   agent: AgentState; displayName: string; accent: string;
   inputOpen: boolean; send: (msg: object) => void; onMic: (e: React.MouseEvent) => void;
 }) {
+  const control = canControl(agent);
   const isBusy = agent.status === "busy";
   const isIdle = agent.status === "idle";
   const isCrashed = agent.status === "crashed";
   return (
     <div className="flex items-center gap-1.5 flex-shrink-0">
       {/* Busy → pause, Idle/Crashed → play (wake/restart), Ready → nothing */}
-      {isBusy && (
+      {control && isBusy && (
         <button
           className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
           style={{ background: "rgba(251,191,36,0.12)" }}
@@ -55,7 +58,7 @@ function AgentControls({ agent, displayName, accent, inputOpen, send, onMic }: {
           </svg>
         </button>
       )}
-      {(isIdle || isCrashed) && (
+      {control && (isIdle || isCrashed) && (
         <button
           className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
           style={{ background: isCrashed ? "rgba(239,68,68,0.15)" : "rgba(34,197,94,0.12)" }}
@@ -183,8 +186,8 @@ function AgentInfo({ agent, isBusy, displayName, accent, agoLabel, feedLog, team
   );
 }
 
-function AgentInput({ accent, displayName, isLast, inputOpen, text, setText, sent, onSend, inputRef }: {
-  accent: string; displayName: string; isLast: boolean; inputOpen: boolean;
+function AgentInput({ waits, accent, displayName, isLast, inputOpen, text, setText, sent, onSend, inputRef }: {
+  waits: boolean; accent: string; displayName: string; isLast: boolean; inputOpen: boolean;
   text: string; setText: (v: string) => void; sent: boolean; onSend: () => void;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
@@ -204,7 +207,7 @@ function AgentInput({ accent, displayName, isLast, inputOpen, text, setText, sen
         onChange={e => setText(e.target.value)}
         onKeyDown={e => { if (e.key === "Enter") onSend(); if (e.key === "Escape") setText("__close__"); }}
         onBlur={() => { if (!text.trim()) setTimeout(() => setText("__close__"), 200); }}
-        placeholder={`Talk to ${displayName}...`}
+        placeholder={waits ? "Waits for an answer: its number" : `Talk to ${displayName}...`}
         className="flex-1 px-4 py-3 rounded-xl text-[15px] text-white outline-none placeholder:text-white/20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-clear-button]:hidden [&::-ms-clear]:hidden"
         style={{ background: "rgba(255,255,255,0.06)", border: `1px solid ${accent}20`, WebkitAppearance: "none" as const }}
         enterKeyHint="send" autoComplete="off" autoCorrect="off" tabIndex={inputOpen ? 0 : -1}
@@ -296,9 +299,8 @@ export const AgentRow = memo(function AgentRow({
   }, [inputOpen]);
 
   const handleSend = useCallback(() => {
-    if (!text.trim() || !send) return;
-    send({ type: "send", target: agent.target, text: text.trim() });
-    setTimeout(() => send({ type: "send", target: agent.target, text: "\r" }), 50);
+    if (!text.trim() || !send || holdsBack(agent.target, text)) return;
+    reply(send, agent.target, text.trim());
     setText("");
     setSent(true);
     setTimeout(() => { setSent(false); setInputOpen(false); onSendDone?.(agent, accent, roomLabel); }, 400);
@@ -327,7 +329,7 @@ export const AgentRow = memo(function AgentRow({
           </div>
           <span className="text-[13px] font-medium text-white/40 truncate flex-1">{displayName}</span>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-md" style={{ background: "rgba(255,255,255,0.04)", color: "#64748B" }}>sleeping</span>
-          {send && (
+          {send && canControl(agent) && (
             <button
               className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
               style={{ background: "rgba(34,197,94,0.15)", opacity: 1 }}
@@ -386,7 +388,7 @@ export const AgentRow = memo(function AgentRow({
           inputOpen={inputOpen} send={send} onMic={handleMic} />}
       </div>
 
-      <AgentInput accent={accent} displayName={displayName} isLast={isLast} inputOpen={inputOpen}
+      <AgentInput waits={asks(agent.target)} accent={accent} displayName={displayName} isLast={isLast} inputOpen={inputOpen}
         text={text} setText={setTextOrClose} sent={sent} onSend={handleSend} inputRef={inputRef} />
     </div>
   );

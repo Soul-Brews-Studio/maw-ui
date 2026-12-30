@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { placeOf, sessionLabel } from "../lib/sessionLabels";
 import { roomStyle } from "../lib/constants";
 import type { AgentState } from "../lib/types";
 import { statusWord, INK, TINT } from "../lib/paneState";
@@ -48,7 +49,7 @@ export const JumpOverlay = memo(function JumpOverlay({
     }
     // Text match on name, session, target
     return agents.filter(a => {
-      const haystack = `${a.name} ${a.session} ${a.target} ${a.project ?? ""}`.toLowerCase();
+      const haystack = `${a.name} ${a.session} ${a.target} ${a.project ?? ""} ${sessionLabel(a.session) ?? ""}`.toLowerCase();
       return q.split(/\s+/).every(word => haystack.includes(word));
     });
   }, [agents, query]);
@@ -141,7 +142,7 @@ export const JumpOverlay = memo(function JumpOverlay({
                   </span>
                 )}
                 <span className="text-[10px] font-mono text-white/25 ml-auto">
-                  {agent.session}:{agent.windowIndex}
+                  {placeOf(agent)}
                 </span>
                 <span
                   className="text-[9px] font-mono px-1.5 py-0.5 rounded"
