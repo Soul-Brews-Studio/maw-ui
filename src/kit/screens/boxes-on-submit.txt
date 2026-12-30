@@ -1,0 +1,22 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   /private/tmp/purr-ask/home
+
+
+❯ ASK-MANY
+
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Fruits
+
+  Which fruits do you like?
+    1. [✔] Apple
+           crisp
+    2. [ ] Mango
+           sweet
+    3. [✔] Durian
+           strong
+    4. [✔] Rambutan ครับ
+  ❯    Submit
+
+  ↑/↓ to navigate · enter to confirm · esc to cancel

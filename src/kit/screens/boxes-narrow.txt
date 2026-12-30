@@ -1,0 +1,30 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   /private/tmp/purr-ask/home
+
+
+❯ ASK-THIN
+
+
+──────────────────────────────────────────────────────────
+  Ask · Tonight
+
+  │ Which of these long jobs shall run tonight, given
+  │ that the backup starts at two and the network is
+  │ slow until four in the morning?
+    1. [ ] Copy every photograph of the last three years
+           to the second disk and compare them one by
+           one
+           takes about four hours, and the disk gets
+           warm while it runs, so the fan will be heard
+           in the next room
+    2. [ ] 1. a label that begins with a number
+           [x] a description that looks like a box
+    3. [ ] Submit
+           a choice that is called Submit
+  ❯ 4. [✔] words of my own that are much longer than
+           this narrow pane is wide, so that they break
+       Submit
+
+  enter to confirm · ctrl+g to edit in VS Code · esc to
+  cancel
