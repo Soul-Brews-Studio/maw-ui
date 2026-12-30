@@ -4,7 +4,7 @@ import { VSAgentPanel } from "./VSAgentPanel";
 import { AgentAvatar } from "./AgentAvatar";
 import { agentColor, roomStyle } from "../lib/constants";
 import type { AgentState } from "../lib/types";
-import { WAITS, statusWord } from "../lib/paneState";
+import { statusWord, INK, TINT } from "../lib/paneState";
 
 /* ── Agent Picker (reuses JumpOverlay style) ── */
 
@@ -73,7 +73,7 @@ function AgentPicker({ agents, onSelect, onClose }: {
             const accent = agentColor(agent.name);
             const style = roomStyle(agent.session);
             const displayName = agent.name.replace(/-oracle$/, "").replace(/-/g, " ");
-            const statusColor = agent.status === "busy" ? "#ffa726" : agent.status === "waiting" ? WAITS.color : agent.status === "ready" ? "#22C55E" : "#555";
+            const statusColor = INK[agent.status];
             const isSelected = i === selectedIdx;
             return (
               <div
@@ -102,7 +102,7 @@ function AgentPicker({ agents, onSelect, onClose }: {
                 <span
                   className="text-[9px] font-mono px-1.5 py-0.5 rounded flex-shrink-0"
                   style={{
-                    background: agent.status === "busy" ? "#ffa72618" : agent.status === "waiting" ? WAITS.bg : agent.status === "ready" ? "#22C55E14" : "rgba(255,255,255,0.04)",
+                    background: TINT[agent.status],
                     color: statusColor,
                   }}
                 >

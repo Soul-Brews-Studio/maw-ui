@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, memo } from "react";
+import { INK } from "../lib/paneState";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { fetchCaptureOnce } from "../lib/capturePoller";
 
@@ -9,10 +10,7 @@ interface MiniPreviewProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  busy: "#fdd835",
-  ready: "#4caf50",
-  idle: "#666",
-  crashed: "#ef4444",
+  ...INK,
 };
 
 export const MiniPreview = memo(function MiniPreview({ agent, accent, roomLabel }: MiniPreviewProps) {

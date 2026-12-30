@@ -1,8 +1,9 @@
 import { memo, useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { placeOf, sessionLabel } from "../lib/sessionLabels";
+import { placeOf } from "../lib/sessionLabels";
+import { findAgents } from "../lib/agentSearch";
 import { roomStyle } from "../lib/constants";
 import type { AgentState } from "../lib/types";
-import { WAITS, statusWord } from "../lib/paneState";
+import { statusWord, INK, TINT } from "../lib/paneState";
 
 /** Extract leading number from session name: "08-neo" → 8, "0" → 0 */
 function sessionNum(name: string): number {
@@ -29,7 +30,7 @@ export const JumpOverlay = memo(function JumpOverlay({
 
   // Filter agents by query (fuzzy: match session number, name, target)
   const filtered = useMemo(() => {
-    if (!query.trim()) return agents;
+    if (!query.trim()) return findAgents(agents, "");
     const q = query.toLowerCase().trim();
     // Special: "8 1" or "8.1" → session prefix 8, window index 1
     const numMatch = q.match(/^(\d+)\s*[.\s]\s*(\d+)$/);
@@ -47,11 +48,7 @@ export const JumpOverlay = memo(function JumpOverlay({
       const exact = agents.filter(a => sessionNum(a.session) === num);
       if (exact.length > 0) return exact;
     }
-    // Text match on name, session, target
-    return agents.filter(a => {
-      const haystack = `${a.name} ${a.session} ${a.target} ${a.project ?? ""} ${sessionLabel(a.session) ?? ""}`.toLowerCase();
-      return q.split(/\s+/).every(word => haystack.includes(word));
-    });
+    return findAgents(agents, q);
   }, [agents, query]);
 
   // Clamp selected index
@@ -92,7 +89,7 @@ export const JumpOverlay = memo(function JumpOverlay({
             onKeyDown={handleKeyDown}
             className="flex-1 bg-transparent text-white/90 outline-none caret-cyan-400 font-mono text-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-clear-button]:hidden [&::-ms-clear]:hidden"
             style={{ WebkitAppearance: "none" }}
-            placeholder="Jump to agent... (8 1 = session 08 window 1)"
+            placeholder="Name, room, computer or state"
             spellCheck={false}
             autoComplete="off"
             autoFocus
@@ -110,7 +107,7 @@ export const JumpOverlay = memo(function JumpOverlay({
           {filtered.map((agent, i) => {
             const style = roomStyle(agent.session);
             const displayName = agent.name.replace(/-oracle$/, "").replace(/-/g, " ");
-            const statusColor = agent.status === "busy" ? "#ffa726" : agent.status === "waiting" ? WAITS.color : agent.status === "ready" ? "#22C55E" : "#555";
+            const statusColor = INK[agent.status];
             const isSelected = i === selectedIdx;
             return (
               <div
@@ -147,7 +144,7 @@ export const JumpOverlay = memo(function JumpOverlay({
                 <span
                   className="text-[9px] font-mono px-1.5 py-0.5 rounded"
                   style={{
-                    background: agent.status === "busy" ? "#ffa72618" : agent.status === "waiting" ? WAITS.bg : agent.status === "ready" ? "#22C55E14" : "rgba(255,255,255,0.04)",
+                    background: TINT[agent.status],
                     color: statusColor,
                   }}
                 >

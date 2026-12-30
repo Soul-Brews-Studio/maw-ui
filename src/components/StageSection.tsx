@@ -1,7 +1,8 @@
 import { memo, useMemo } from "react";
+import { personButton } from "../lib/personButton";
 import { AgentAvatar } from "./AgentAvatar";
 import { roomStyle } from "../lib/constants";
-import { sameOne } from "../lib/paneState";
+import { sameOne, COLOR } from "../lib/paneState";
 import type { RecentEntry } from "../lib/store";
 import type { AgentState } from "../lib/types";
 import type { FeedLogEntry } from "./FleetGrid";
@@ -81,9 +82,9 @@ export const StageSection = memo(function StageSection({
           background: hasBusy
             ? "linear-gradient(180deg, #1a1510 0%, #0f0d0a 60%, #0a0a12 100%)"
             : "linear-gradient(180deg, #121218 0%, #0e0e14 60%, #0a0a12 100%)",
-          border: hasBusy ? "1px solid rgba(251,191,36,0.15)" : "1px solid rgba(255,255,255,0.06)",
+          border: hasBusy ? "1px solid rgba(229,180,84,0.15)" : "1px solid rgba(255,255,255,0.06)",
           boxShadow: hasBusy
-            ? "0 0 40px rgba(251,191,36,0.06), inset 0 -2px 20px rgba(0,0,0,0.4)"
+            ? "0 0 40px rgba(229,180,84,0.06), inset 0 -2px 20px rgba(0,0,0,0.4)"
             : "0 2px 12px rgba(0,0,0,0.3)",
         }}
       >
@@ -92,7 +93,7 @@ export const StageSection = memo(function StageSection({
           className="absolute top-0 left-0 right-0 h-24 pointer-events-none"
           style={{
             background: hasBusy
-              ? "radial-gradient(ellipse 80% 100% at 50% 0%, rgba(251,191,36,0.08) 0%, transparent 70%)"
+              ? "radial-gradient(ellipse 80% 100% at 50% 0%, rgba(229,180,84,0.08) 0%, transparent 70%)"
               : "radial-gradient(ellipse 80% 100% at 50% 0%, rgba(255,255,255,0.02) 0%, transparent 70%)",
           }}
         />
@@ -100,9 +101,9 @@ export const StageSection = memo(function StageSection({
         {/* Spotlight cones */}
         {hasBusy && (
           <>
-            <div className="absolute top-0 left-[20%] w-px h-16 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(251,191,36,0.15), transparent)" }} />
-            <div className="absolute top-0 left-[50%] w-px h-20 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(251,191,36,0.2), transparent)" }} />
-            <div className="absolute top-0 left-[80%] w-px h-16 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(251,191,36,0.15), transparent)" }} />
+            <div className="absolute top-0 left-[20%] w-px h-16 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(229,180,84,0.15), transparent)" }} />
+            <div className="absolute top-0 left-[50%] w-px h-20 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(229,180,84,0.2), transparent)" }} />
+            <div className="absolute top-0 left-[80%] w-px h-16 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(229,180,84,0.15), transparent)" }} />
           </>
         )}
 
@@ -111,19 +112,19 @@ export const StageSection = memo(function StageSection({
           <span
             className="w-2.5 h-2.5 rounded-full"
             style={{
-              background: hasBusy ? "#fbbf24" : "#64748B",
-              boxShadow: hasBusy ? "0 0 10px #ffa726" : "none",
+              background: hasBusy ? COLOR.busy : "#64748B",
+              boxShadow: hasBusy ? `0 0 10px ${COLOR.busy}` : "none",
               animation: hasBusy ? "pulse 2s infinite" : "none",
             }}
           />
-          <span className="text-[11px] tracking-[6px] uppercase font-mono" style={{ color: hasBusy ? "rgba(251,191,36,0.7)" : "rgba(255,255,255,0.25)" }}>
+          <span className="text-[11px] tracking-[6px] uppercase font-mono" style={{ color: hasBusy ? "rgba(229,180,84,0.7)" : "rgba(255,255,255,0.25)" }}>
             On Stage
           </span>
           <span
             className="text-[12px] font-mono font-bold px-2.5 py-0.5 rounded-md"
             style={{
-              background: hasBusy ? "rgba(251,191,36,0.15)" : "rgba(255,255,255,0.05)",
-              color: hasBusy ? "#fbbf24" : "#64748B",
+              background: hasBusy ? "rgba(229,180,84,0.15)" : "rgba(255,255,255,0.05)",
+              color: hasBusy ? COLOR.busy : "#64748B",
             }}
           >
             {activeAgents.length}
@@ -134,9 +135,9 @@ export const StageSection = memo(function StageSection({
                 key={i}
                 className="w-1.5 h-1.5 rounded-full"
                 style={{
-                  background: hasBusy ? "#fbbf24" : "#64748B",
+                  background: hasBusy ? COLOR.busy : "#64748B",
                   opacity: hasBusy ? 0.2 + (i % 2) * 0.15 : 0.1 + (i % 2) * 0.05,
-                  boxShadow: hasBusy ? "0 0 3px rgba(251,191,36,0.3)" : "none",
+                  boxShadow: hasBusy ? "0 0 3px rgba(229,180,84,0.3)" : "none",
                 }}
               />
             ))}
@@ -149,7 +150,7 @@ export const StageSection = memo(function StageSection({
             className="absolute bottom-0 left-6 right-6 h-px"
             style={{
               background: hasBusy
-                ? "linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.12) 30%, rgba(251,191,36,0.12) 70%, transparent 100%)"
+                ? "linear-gradient(90deg, transparent 0%, rgba(229,180,84,0.12) 30%, rgba(229,180,84,0.12) 70%, transparent 100%)"
                 : "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.04) 70%, transparent 100%)",
             }}
           />
@@ -167,6 +168,7 @@ export const StageSection = memo(function StageSection({
                 onMouseEnter={(e) => showPreview(agent, rs.accent, rs.label, e)}
                 onMouseLeave={() => hidePreview()}
                 onClick={(e) => onAgentClick(agent, rs.accent, rs.label, e)}
+                {...personButton(agent)}
               >
                 <div
                   className="absolute -top-2 left-1/2 -translate-x-1/2 w-24 h-28 pointer-events-none"
@@ -207,6 +209,7 @@ export const StageSection = memo(function StageSection({
                 onMouseEnter={(e) => showPreview(agent, rs.accent, rs.label, e)}
                 onMouseLeave={() => hidePreview()}
                 onClick={(e) => onAgentClick(agent, rs.accent, rs.label, e)}
+                {...personButton(agent)}
               >
                 <svg viewBox="-40 -50 80 80" width={size} height={size} overflow="visible" style={{ transition: "width 2s ease-out, height 2s ease-out" }}>
                   <AgentAvatar
@@ -231,7 +234,7 @@ export const StageSection = memo(function StageSection({
           className="h-1 rounded-b-2xl"
           style={{
             background: hasBusy
-              ? "linear-gradient(90deg, transparent 5%, rgba(251,191,36,0.2) 20%, rgba(251,191,36,0.3) 50%, rgba(251,191,36,0.2) 80%, transparent 95%)"
+              ? "linear-gradient(90deg, transparent 5%, rgba(229,180,84,0.2) 20%, rgba(229,180,84,0.3) 50%, rgba(229,180,84,0.2) 80%, transparent 95%)"
               : "linear-gradient(90deg, transparent 5%, rgba(255,255,255,0.04) 20%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.04) 80%, transparent 95%)",
           }}
         />

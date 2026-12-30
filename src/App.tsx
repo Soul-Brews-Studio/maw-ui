@@ -18,6 +18,7 @@ import { ConfigView } from "./components/ConfigView";
 import { TeamPanel } from "./components/TeamPanel";
 import { TerminalView } from "./components/TerminalView";
 import { InboxOverlay } from "./components/InboxView";
+import { openAsks, whoWaits } from "./components/WhoWaits";
 import { WorktreeView } from "./components/WorktreeView";
 import { ChatView } from "./components/ChatView";
 import { DashboardView } from "./components/DashboardView";
@@ -336,6 +337,13 @@ export function App() {
   // "?" key opens shortcut overlay, "j" or Ctrl+K opens jump overlay
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      // ⌘K finds somebody from everywhere, also while typing and in the terminal (Ctrl+K stays the terminal's own there)
+      if (e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        e.stopPropagation();
+        setShowJump(prev => !prev);
+        return;
+      }
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       // Terminal view captures all keystrokes — don't fire global shortcuts
       if (routeRef.current === "terminal") return;
@@ -419,7 +427,8 @@ export function App() {
   }, [hashAgent, selectedAgent]);
 
   // Ask count for inbox badge
-  const askCount = useFleetStore((s) => s.asks.filter((a) => !a.dismissed).length);
+  const asks = useFleetStore((s) => s.asks);
+  const askCount = useMemo(() => openAsks(asks, agents).length + whoWaits(agents).length, [asks, agents]);
 
   // Sync muted state to sound module
   const muted = useFleetStore((s) => s.muted);
@@ -488,7 +497,7 @@ export function App() {
     showShortcuts,
     onCloseShortcuts: onCloseShortcutsStable,
     jumpOverlay: showJump ? <JumpOverlay agents={agents} onSelect={onSelectAgent} onClose={onCloseJump} /> : null,
-    inboxOverlay: showInbox ? <InboxOverlay send={send} onClose={onCloseInbox} /> : null,
+    inboxOverlay: showInbox ? <InboxOverlay agents={agents} send={send} onOpen={onSelectAgent} onClose={onCloseInbox} /> : null,
     broadcastModal: (<>
       {showBroadcast && <BroadcastModal agents={agents} onClose={onCloseBroadcast} />}
       {showOracleSearch && <OracleSearch onClose={onCloseSearch} />}

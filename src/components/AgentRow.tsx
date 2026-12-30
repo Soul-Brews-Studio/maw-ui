@@ -1,4 +1,5 @@
 import { memo, useCallback, useRef, useState, useEffect } from "react";
+import { personButton } from "../lib/personButton";
 import { canControl } from "../lib/controls";
 import { AgentAvatar } from "./AgentAvatar";
 import { MiniMonitor } from "./MiniMonitor";
@@ -9,7 +10,7 @@ import { COLOR_MAP } from "./TeamPanel";
 import { guessCommand } from "../lib/constants";
 import { asks, holdsBack, reply } from "../lib/say";
 import { useAgentPreview } from "../lib/previewStore";
-import { WAITS, statusWord } from "../lib/paneState";
+import { statusWord, INK, TINT } from "../lib/paneState";
 
 const isTouch = typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
 
@@ -104,8 +105,8 @@ function AgentInfo({ agent, isBusy, displayName, accent, agoLabel, feedLog, team
           {displayName}
         </span>
         <span className="text-[11px] font-mono px-2.5 py-1 rounded-md flex-shrink-0" style={{
-          background: isBusy ? "#ffa72620" : agent.status === "waiting" ? WAITS.bg : agent.status === "ready" ? "#22C55E18" : agent.status === "crashed" ? "#ef444420" : "rgba(255,255,255,0.06)",
-          color: isBusy ? "#ffa726" : agent.status === "waiting" ? WAITS.color : agent.status === "ready" ? "#22C55E" : agent.status === "crashed" ? "#ef4444" : "#94A3B8",
+          background: TINT[agent.status],
+          color: INK[agent.status],
         }}>
           {statusWord(agent.status)}
         </span>
@@ -320,7 +321,7 @@ export const AgentRow = memo(function AgentRow({
           className="flex items-center gap-4 px-6 py-2 transition-all duration-300 cursor-pointer hover:bg-white/[0.03]"
           style={{ borderBottom: !isLast ? "1px solid rgba(255,255,255,0.03)" : "none", opacity: 0.35 }}
           onClick={(e) => onAgentClick(agent, accent, roomLabel, e)}
-          role="button" tabIndex={0} aria-label={`${agent.name} - sleeping`}
+          {...personButton(agent)}
         >
           <div className="flex-shrink-0" style={{ width: 28, height: 28 }}>
             <svg viewBox="-40 -50 80 80" width={28} height={28} overflow="visible" style={{ filter: "grayscale(1)" }}>
@@ -353,8 +354,7 @@ export const AgentRow = memo(function AgentRow({
           background: isBusy ? `${accent}06` : "transparent",
         }}
         onClick={(e) => onAgentClick(agent, accent, roomLabel, e)}
-        role="button" tabIndex={0} aria-label={`${agent.name} - ${agent.status}`}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") e.preventDefault(); }}
+        {...personButton(agent)}
       >
         {/* Avatar */}
         <div

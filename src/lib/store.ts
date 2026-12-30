@@ -269,7 +269,7 @@ export const useFleetStore = create<FleetStore>()(
       stageMode: "stage",
       toggleStageMode: () => set((s) => ({ stageMode: s.stageMode === "pitch" ? "stage" : "pitch" })),
 
-      lastView: "office",
+      lastView: "mission",
       setLastView: (view) => set({ lastView: view }),
 
       // Dispatch log

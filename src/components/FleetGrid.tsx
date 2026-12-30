@@ -14,7 +14,7 @@ import type { AgentState, Session, AgentEvent } from "../lib/types";
 import { describeActivity, type FeedEvent } from "../lib/feed";
 import type { Team } from "./TeamPanel";
 import { apiFetch } from "../lib/api";
-import { WAITS, sameOne } from "../lib/paneState";
+import { WAITS, sameOne, COLOR, INK, TINT, roomState } from "../lib/paneState";
 
 export type FeedLogEntry = { text: string; ts: number; project?: string; eventType?: string };
 
@@ -195,13 +195,13 @@ export function FleetControls({ agents, send }: { agents: AgentState[]; send: (m
       )}
       {busyCount > 0 && (
         <span className="flex items-center gap-1.5 text-xs font-mono whitespace-nowrap">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_#ffa726] animate-pulse" />
-          <span className="text-amber-400">{busyCount}</span>
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: COLOR.busy }} />
+          <span style={{ color: INK.busy }}>{busyCount}</span>
         </span>
       )}
       <span className="flex items-center gap-1.5 text-xs font-mono whitespace-nowrap">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-        <span className="text-emerald-400">{readyCount}</span>
+        <span className="w-1.5 h-1.5 rounded-full" style={{ background: COLOR.ready }} />
+        <span style={{ color: INK.ready }}>{readyCount}</span>
       </span>
       {idleCount > 0 && (
         <span className="flex items-center gap-1.5 text-xs font-mono whitespace-nowrap">
@@ -567,10 +567,10 @@ export const FleetGrid = memo(function FleetGrid({
               <div className="flex items-center gap-5 px-6 py-4 cursor-pointer transition-colors duration-150 select-none" style={{ background: `${style.accent}08` }}
                 onClick={() => toggleCollapsed(vr.key)} role="button" tabIndex={0}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleCollapsed(vr.key); } }}>
-                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: vr.hasBusy ? "#ffa726" : "#22C55E", boxShadow: vr.hasBusy ? "0 0 10px #ffa726" : "0 0 6px #22C55E" }} />
+                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: COLOR[roomState(vr.agents)], boxShadow: `0 0 6px ${COLOR[roomState(vr.agents)]}` }} />
                 <h3 className="text-base font-bold tracking-[4px] uppercase" style={{ color: style.accent }}>{vr.label}</h3>
                 <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md" style={{ background: `${style.accent}20`, color: style.accent }}>{vr.agents.length}</span>
-                {vr.hasBusy && <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-amber-400/15 text-amber-400">{vr.busyCount} busy</span>}
+                {vr.hasBusy && <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md" style={{ background: TINT.busy, color: INK.busy }}>{vr.busyCount} busy</span>}
                 {/* Room controls */}
                 {vr.agents.some(canControl) && <div className="flex items-center gap-1.5 ml-2">
                   <button title="Sleep all (Ctrl+C)" onClick={(e) => { e.stopPropagation(); sleepRoom(vr.key); }}

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { isShell, statesOf } from "./paneState";
+import { COLOR, isShell, roomState, statesOf } from "./paneState";
+import { STATES } from "../kit/states.ts";
 import { useFeedStatusStore } from "./feedStatusStore";
 import { selectBroadcastAgents } from "../components/FleetGrid";
 import type { AgentState, Session, Window } from "./types";
@@ -49,4 +50,13 @@ test("a broadcast reaches who is free, never who waits for an answer", () => {
   const all = [who("free", "idle", "claude"), who("done", "ready", "claude"), who("asks", "waiting", "claude"), who("works", "busy", "claude"), who("asleep", "idle")];
   expect(selectBroadcastAgents(all, false).map(a => a.name)).toEqual(["free", "done"]);
   expect(selectBroadcastAgents(all, true).map(a => a.name)).toEqual(["free", "done", "works", "asleep"]);
+});
+
+test("the four colours are the kit's, and red is for errors only", () => {
+  expect(COLOR).toEqual({ waiting: STATES.blocked.dark, busy: STATES.working.dark, ready: STATES.done.dark, idle: STATES.idle.dark, crashed: "#ef4444" });
+});
+test("a room shows who waits before who works", () => {
+  expect(roomState([{ status: "ready" }, { status: "busy" }, { status: "waiting" }])).toBe("waiting");
+  expect(roomState([{ status: "idle" }, { status: "ready" }])).toBe("ready");
+  expect(roomState([])).toBe("idle");
 });

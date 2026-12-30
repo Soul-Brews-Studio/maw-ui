@@ -71,16 +71,16 @@ export function UniverseBg() {
     });
 
     let time = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
-    let lastRender = 0;
-    const interval = 1000 / 24; // 24fps cap
+    // The stars drift so slowly that eight pictures a second are enough; one, if the person wants no movement
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    function animate(now: number) {
-      frame = requestAnimationFrame(animate);
-      if (now - lastRender < interval) return;
-      lastRender = now;
+    function animate() {
+      clearTimeout(timer);
+      if (!still.matches) timer = setTimeout(() => { frame = requestAnimationFrame(animate); }, 125);
 
-      time += 0.003;
+      time += 0.009;
       globe.rotation.y = time * 0.3;
       globe.rotation.x = time * 0.1;
       camera.position.x = Math.sin(time * 0.15) * 1.5;
@@ -96,11 +96,15 @@ export function UniverseBg() {
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
+      renderer.render(scene, camera);
     }
     window.addEventListener("resize", onResize);
+    still.addEventListener("change", animate);
 
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      still.removeEventListener("change", animate);
       window.removeEventListener("resize", onResize);
       renderer.dispose();
       if (el.contains(renderer.domElement)) el.removeChild(renderer.domElement);

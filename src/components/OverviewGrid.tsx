@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useRef, useMemo } from "react";
+import { personButton } from "../lib/personButton";
 import { sessionLabel } from "../lib/sessionLabels";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { roomStyle, agentColor } from "../lib/constants";
@@ -6,7 +7,7 @@ import { subscribeCapture, fetchCaptureOnce } from "../lib/capturePoller";
 import { useFps } from "./FpsCounter";
 import { useFleetStore } from "../lib/store";
 import type { AgentState, Session } from "../lib/types";
-import { WAITS, statusWord } from "../lib/paneState";
+import { WAITS, statusWord, COLOR, INK, TINT, roomState } from "../lib/paneState";
 
 /** Extract leading number from session name: "08-neo" → 8, "0" → 0 */
 function sessionNum(name: string): number {
@@ -51,7 +52,7 @@ const OverviewTile = memo(function OverviewTile({
 
   const displayName = agent.name.replace(/-oracle$/, "").replace(/-/g, " ");
   const isBusy = agent.status === "busy";
-  const statusColor = isBusy ? "#ffa726" : agent.status === "waiting" ? WAITS.color : agent.status === "ready" ? "#22C55E" : "#555";
+  const statusColor = INK[agent.status];
 
   // IntersectionObserver — only poll when visible
   const [visible, setVisible] = useState(false);
@@ -99,6 +100,7 @@ const OverviewTile = memo(function OverviewTile({
         boxShadow: isBusy ? `0 0 20px ${accent}10` : "0 2px 8px rgba(0,0,0,0.3)",
       }}
       onClick={onClick}
+      {...personButton(agent, onClick)}
     >
       {/* Header */}
       <div
@@ -139,7 +141,7 @@ const OverviewTile = memo(function OverviewTile({
         <span
           className={compact ? "ml-auto text-[8px] font-mono px-1 rounded" : "ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded"}
           style={{
-            background: isBusy ? "#ffa72618" : agent.status === "waiting" ? WAITS.bg : agent.status === "ready" ? "#22C55E14" : "rgba(255,255,255,0.04)",
+            background: TINT[agent.status],
             color: statusColor,
           }}
         >
@@ -220,13 +222,13 @@ export const OverviewGrid = memo(function OverviewGrid({
           )}
           {busyCount > 0 && (
             <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#ffa726] animate-pulse" />
-              <span className="text-amber-400">{busyCount} busy</span>
+              <span className="w-2 h-2 rounded-full" style={{ background: COLOR.busy }} />
+              <span style={{ color: INK.busy }}>{busyCount} busy</span>
             </span>
           )}
           <span className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_4px_#4caf50]" />
-            <span className="text-emerald-400">{readyCount} ready</span>
+            <span className="w-2 h-2 rounded-full" style={{ background: COLOR.ready }} />
+            <span style={{ color: INK.ready }}>{readyCount} ready</span>
           </span>
           {idleCount > 0 && (
             <span className="flex items-center gap-2">
@@ -271,8 +273,8 @@ export const OverviewGrid = memo(function OverviewGrid({
                 <div
                   className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                   style={{
-                    background: hasBusy ? "#ffa726" : "#22C55E",
-                    boxShadow: hasBusy ? "0 0 8px #ffa726" : "0 0 4px #22C55E",
+                    background: COLOR[roomState(sessionAgents)],
+                    boxShadow: `0 0 6px ${COLOR[roomState(sessionAgents)]}`,
                   }}
                 />
                 <h3

@@ -1,0 +1,31 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   /private/tmp/purr-ask/home
+
+
+❯ ASK-TWO
+
+⏺ Answered Claude's questions:
+  ⎿  · Which colour do you like? → Green
+     · Which fruit do you like? → Apple
+
+⏺ HEARD Your questions have been answered: "Which colour do you like?"="Green", "Which fruit do you like?"="Apple". You can now continue with these answers in mind.
+
+✻ Sautéed for 0s · done 6:09 AM
+
+❯ ASK-ONE
+
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Colour
+
+  Which colour do you like?
+    1. Red
+       like a tomato
+    2. Green
+       like a leaf
+    3. Blue
+       like the sky
+  ❯ 4. Type something else
+
+  ↑/↓ to navigate · enter to submit · ctrl+g to edit in VS Code · esc to cancel
