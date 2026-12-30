@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { holdsBack, keys, line, rememberStates, reply } from "./say";
+import { hasWords, holdsBack, keys, line, rememberStates, reply } from "./say";
 
 const herdr = (status: string) => rememberStates([{ name: "a/1", windows: [{ index: 1, name: "River", active: true, status, agent: "claude" }] }]);
 afterEach(() => rememberStates([]));
@@ -24,6 +24,9 @@ describe("maw herdr serve: force is an Enter", () => {
     expect(holdsBack("a/1:1", "2")).toBe(false);
     herdr("idle");
     expect(holdsBack("a/1:1", "yes please")).toBe(false);
+  });
+  test("buttons that type words are known from keys", () => {
+    expect(["/recap\r", "exit\r", "\x1b", "\r", "\t", "\x03", "2"].map(hasWords)).toEqual([true, true, false, false, false, false, false]);
   });
   test("a reply is one message", () => {
     herdr("idle");
