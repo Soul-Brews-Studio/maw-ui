@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState, useCallback, useEffect } from "react";
 import type { AgentState } from "../lib/types";
+import { canControl } from "../lib/controls";
 import { uploadTerminalImage } from "../lib/terminalImageUpload";
 import type { XTerminalHandle } from "./XTerminal";
 import { WAITS } from "../lib/paneState";
@@ -128,13 +129,13 @@ export function TerminalModal({ agent, send, onClose, onNavigate, onSelectSiblin
             >
               {uploading ? "⏳" : "📎"}
             </button>
-            <button
+            {canControl(agent) && <button
               onClick={() => { if (confirm(`Restart ${agent.name}?`)) send({ type: "restart", target: agent.target }); }}
               className="px-2 py-0.5 rounded text-[10px] font-mono text-white/30 hover:text-orange-400 hover:bg-orange-400/10 border border-transparent hover:border-orange-400/20 transition-all cursor-pointer"
               title="Restart agent (Ctrl+C → relaunch)"
             >
               restart
-            </button>
+            </button>}
             {siblings.length > 1 && (
               <span className="text-[9px] text-white/20 tracking-wider">Alt+1-{Math.min(9, siblings.length)}</span>
             )}

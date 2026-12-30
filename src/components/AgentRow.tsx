@@ -1,4 +1,5 @@
 import { memo, useCallback, useRef, useState, useEffect } from "react";
+import { canControl } from "../lib/controls";
 import { AgentAvatar } from "./AgentAvatar";
 import { MiniMonitor } from "./MiniMonitor";
 import type { AgentState } from "../lib/types";
@@ -38,13 +39,14 @@ function AgentControls({ agent, displayName, accent, inputOpen, send, onMic }: {
   agent: AgentState; displayName: string; accent: string;
   inputOpen: boolean; send: (msg: object) => void; onMic: (e: React.MouseEvent) => void;
 }) {
+  const control = canControl(agent);
   const isBusy = agent.status === "busy";
   const isIdle = agent.status === "idle";
   const isCrashed = agent.status === "crashed";
   return (
     <div className="flex items-center gap-1.5 flex-shrink-0">
       {/* Busy → pause, Idle/Crashed → play (wake/restart), Ready → nothing */}
-      {isBusy && (
+      {control && isBusy && (
         <button
           className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
           style={{ background: "rgba(251,191,36,0.12)" }}
@@ -56,7 +58,7 @@ function AgentControls({ agent, displayName, accent, inputOpen, send, onMic }: {
           </svg>
         </button>
       )}
-      {(isIdle || isCrashed) && (
+      {control && (isIdle || isCrashed) && (
         <button
           className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
           style={{ background: isCrashed ? "rgba(239,68,68,0.15)" : "rgba(34,197,94,0.12)" }}
@@ -327,7 +329,7 @@ export const AgentRow = memo(function AgentRow({
           </div>
           <span className="text-[13px] font-medium text-white/40 truncate flex-1">{displayName}</span>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-md" style={{ background: "rgba(255,255,255,0.04)", color: "#64748B" }}>sleeping</span>
-          {send && (
+          {send && canControl(agent) && (
             <button
               className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90"
               style={{ background: "rgba(34,197,94,0.15)", opacity: 1 }}
