@@ -14,6 +14,7 @@ import type { AskType } from "../lib/types";
 import { wsServerError } from "../lib/wsServerError";
 import { isRemoteSource } from "../lib/source";
 import { rememberSessionLabels } from "../lib/sessionLabels";
+import { isShell, statesOf } from "../lib/paneState";
 
 const BUSY_TIMEOUT = 15_000; // 15s without feed → ready
 const IDLE_TIMEOUT = 60_000; // 60s without feed → idle
@@ -73,6 +74,8 @@ export function useSessions() {
   /** Resolve feed event → agent. Uses project field for worktree-aware matching (case-insensitive).
    *  KEY: worktree events NEVER fall back to main oracle window — prevents cross-contamination. */
   const resolveAgentFromFeed = useCallback((event: FeedEvent): AgentState | undefined => {
+    const exact = event.target && agentsRef.current.find(a => a.target === event.target);
+    if (exact) return exact;
     const project = event.project;
     const wtMatch = project.match(/[.-]wt-(?:\d+-)?(.+)$/);
     if (wtMatch) {
@@ -87,6 +90,16 @@ export function useSessions() {
       || agentsRef.current.find(a => a.name.toLowerCase() === oracleLower);
   }, []);
 
+  /** Somebody begins to work: a sound (10s cooldown), and no longer greyed out */
+  const began = useCallback((target: string, name: string) => {
+    const now = Date.now();
+    if (now - lastSoundTime.current > 10_000) {
+      lastSoundTime.current = now;
+      playWakeSound(name);
+    }
+    clearSlept(target);
+  }, [clearSlept]);
+
   const updateStatusFromFeed = useCallback((event: FeedEvent) => {
     const agent = resolveAgentFromFeed(event);
     if (!agent) return;
@@ -96,7 +109,8 @@ export function useSessions() {
     // arrived. Never let an older Stop/Notification regress a current busy
     // agent and remove its ON STAGE avatar.
     if (!acceptFeedEvent(latestFeedEventTs.current, target, event.ts)) return;
-    const { setStatus, getStatus } = useFeedStatusStore.getState();
+    const { setStatus, getStatus, said } = useFeedStatusStore.getState();
+    if (said.has(target)) return; // the server tells the state itself, with every push
 
     feedLastEvent.current[target] = event.event;
 
@@ -104,14 +118,8 @@ export function useSessions() {
       feedLastSeen.current[target] = Date.now();
       const currentStatus = getStatus(target);
       if (currentStatus !== "busy") {
-        // Play per-oracle wake sound on transition to busy (10s cooldown)
-        const now = Date.now();
-        if (now - lastSoundTime.current > 10_000) {
-          lastSoundTime.current = now;
-          playWakeSound(agent.name);
-        }
+        began(target, agent.name);
         addEvent(target, "status", `${currentStatus} → busy`);
-        clearSlept(target);
         setStatus(target, "busy");
       }
     } else if (FEED_STOP_EVENTS.has(event.event)) {
@@ -126,7 +134,7 @@ export function useSessions() {
         setStatus(target, "ready");
       }
     }
-  }, [addEvent, clearSlept, resolveAgentFromFeed]);
+  }, [addEvent, began, resolveAgentFromFeed]);
 
   // Decay: busy → ready after 15s, ready → idle after 60s without feed events
   useEffect(() => {
@@ -156,7 +164,7 @@ export function useSessions() {
   const lastAskAdded = useRef<Record<string, number>>({}); // cooldown: oracle → timestamp
 
   const detectAsk = useCallback((event: FeedEvent) => {
-    const { addAsk, dismissByOracle } = useFleetStore.getState();
+    const { addAsk, dismissByOracle, dismissByTarget } = useFleetStore.getState();
     const agent = resolveAgentFromFeed(event);
 
     if (ASK_RESUME_EVENTS.has(event.event)) {
@@ -164,7 +172,8 @@ export function useSessions() {
       // Cooldown: don't dismiss asks added in the last 5s (prevents blink race)
       const addedAt = lastAskAdded.current[name] || 0;
       if (Date.now() - addedAt > 5000) {
-        dismissByOracle(name);
+        if (agent && useFeedStatusStore.getState().said.has(agent.target)) dismissByTarget(agent.target); // two may share a name
+        else dismissByOracle(name);
       }
       delete lastStopMessage.current[name];
       return;
@@ -215,6 +224,11 @@ export function useSessions() {
       if (json !== sessionsJsonRef.current) {
         sessionsJsonRef.current = json;
         rememberSessionLabels(next); // before the render that names rooms by them
+        for (const { target, from, to } of useFeedStatusStore.getState().hear(statesOf(next))) {
+          addEvent(target, "status", `${from} → ${to}`);
+          if (to === "busy") began(target, agentsRef.current.find(a => a.target === target)?.name ?? "");
+          if (from === "waiting") useFleetStore.getState().dismissByTarget(target); // answered, here or elsewhere
+        }
         setSessions(next);
       }
     } else if (data.type === "recent") {
@@ -286,7 +300,7 @@ export function useSessions() {
 
   const agents: AgentState[] = useMemo(() => {
     const list = sessions.flatMap((s) =>
-      s.windows.map((w) => {
+      s.windows.filter((w) => !isShell(w)).map((w) => {
         const key = `${s.name}:${w.index}`;
         let project: string | undefined;
         if (w.cwd) {
@@ -304,6 +318,7 @@ export function useSessions() {
           status: statuses[key] || "idle",
           project,
           cwd: w.cwd,
+          agent: w.agent,
           source: isRemoteSource(s.source) ? s.source : undefined,
         };
       })

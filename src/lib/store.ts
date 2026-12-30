@@ -60,6 +60,7 @@ interface FleetStore {
   addAsk: (ask: Omit<AskItem, "id" | "ts">) => void;
   dismissAsk: (id: string) => void;
   dismissByOracle: (oracle: string) => void;
+  dismissByTarget: (target: string) => void;
 
   // Board state (non-persisted)
   boardItems: BoardItem[];
@@ -282,7 +283,7 @@ export const useFleetStore = create<FleetStore>()(
       // Inbox asks
       asks: [],
       addAsk: (ask) => set((s) => {
-        const existing = s.asks.find((a) => a.oracle === ask.oracle && !a.dismissed);
+        const existing = s.asks.find((a) => !a.dismissed && (ask.target && a.target ? a.target === ask.target : a.oracle === ask.oracle));
         if (existing) {
           // Update message if new one is longer (Stop event has the real question)
           if (ask.message.length > existing.message.length) {
@@ -292,7 +293,7 @@ export const useFleetStore = create<FleetStore>()(
           }
           return s;
         }
-        const item: AskItem = { ...ask, id: `${ask.oracle}-${Date.now()}`, ts: Date.now() };
+        const item: AskItem = { ...ask, id: `${ask.target || ask.oracle}-${Date.now()}`, ts: Date.now() };
         const next = [item, ...s.asks].slice(0, 50);
         persistAsks(next);
         return { asks: next };
@@ -306,6 +307,13 @@ export const useFleetStore = create<FleetStore>()(
         const hasPending = s.asks.some((a) => a.oracle === oracle && !a.dismissed);
         if (!hasPending) return s;
         const next = s.asks.map((a) => (a.oracle === oracle && !a.dismissed ? { ...a, dismissed: true } : a));
+        persistAsks(next);
+        return { asks: next };
+      }),
+
+      dismissByTarget: (target) => set((s) => {
+        if (!s.asks.some((a) => a.target === target && !a.dismissed)) return s;
+        const next = s.asks.map((a) => (a.target === target && !a.dismissed ? { ...a, dismissed: true } : a));
         persistAsks(next);
         return { asks: next };
       }),

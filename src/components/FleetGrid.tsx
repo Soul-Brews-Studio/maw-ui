@@ -12,6 +12,7 @@ import type { AgentState, Session, AgentEvent } from "../lib/types";
 import { describeActivity, type FeedEvent } from "../lib/feed";
 import type { Team } from "./TeamPanel";
 import { apiFetch } from "../lib/api";
+import { WAITS, sameOne } from "../lib/paneState";
 
 export type FeedLogEntry = { text: string; ts: number; project?: string; eventType?: string };
 
@@ -20,8 +21,9 @@ type BroadcastOutcome = "delivered" | "queued" | "rejected" | "error";
 type BroadcastResult = { name: string; target: string; outcome: BroadcastOutcome; detail?: string };
 
 export function selectBroadcastAgents(agents: AgentState[], includeBusy: boolean): AgentState[] {
-  const active = agents.filter(agent => agent.name !== "live" && agent.name !== "zsh");
-  return includeBusy ? active : active.filter(agent => agent.status === "ready");
+  // words sent to somebody who waits would choose an answer
+  const active = agents.filter(agent => agent.name !== "live" && agent.name !== "zsh" && agent.status !== "waiting");
+  return includeBusy ? active : active.filter(agent => agent.status === "ready" || (agent.status === "idle" && !!agent.agent));
 }
 
 export function BroadcastModal({ agents, onClose }: { agents: AgentState[]; onClose: () => void }) {
@@ -164,7 +166,8 @@ export function FleetControls({ agents, send }: { agents: AgentState[]; send: (m
   const [showBroadcast, setShowBroadcast] = useState(false);
   const busyCount = agents.filter(a => a.status === "busy").length;
   const readyCount = agents.filter(a => a.status === "ready").length;
-  const idleCount = agents.length - busyCount - readyCount;
+  const waitCount = agents.filter(a => a.status === "waiting").length;
+  const idleCount = agents.length - busyCount - readyCount - waitCount;
 
   const wakeAll = () => {
     for (const a of agents) {
@@ -180,6 +183,12 @@ export function FleetControls({ agents, send }: { agents: AgentState[]; send: (m
 
   return (
     <>
+      {waitCount > 0 && (
+        <span className="flex items-center gap-1.5 text-xs font-mono whitespace-nowrap" style={{ color: WAITS.color }} title={`${waitCount} ${waitCount === 1 ? "waits" : "wait"} for you`}>
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: WAITS.color }} />
+          {waitCount}?
+        </span>
+      )}
       {busyCount > 0 && (
         <span className="flex items-center gap-1.5 text-xs font-mono whitespace-nowrap">
           <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_#ffa726] animate-pulse" />
@@ -296,8 +305,10 @@ function useVisibleTargets(send: (msg: object) => void) {
 function sortRooms(sessions: Session[], agentMap: Map<string, AgentState[]>, mode: "active" | "name") {
   return [...sessions].sort((a, b) => {
     if (mode === "active") {
-      const aBusy = (agentMap.get(a.name) || []).filter(ag => ag.status === "busy").length;
-      const bBusy = (agentMap.get(b.name) || []).filter(ag => ag.status === "busy").length;
+      const count = (room: string, status: AgentState["status"]) => (agentMap.get(room) || []).filter(ag => ag.status === status).length;
+      const waits = count(b.name, "waiting") - count(a.name, "waiting");
+      if (waits !== 0) return waits; // who waits for the person comes first
+      const aBusy = count(a.name, "busy"), bBusy = count(b.name, "busy");
       if (aBusy !== bBusy) return bBusy - aBusy;
       const aLen = (agentMap.get(a.name) || []).length;
       const bLen = (agentMap.get(b.name) || []).length;
@@ -440,20 +451,21 @@ export const FleetGrid = memo(function FleetGrid({
     // Dedup busy agents by name — keep first (arbitrary, same agent)
     const seenNames = new Set<string>();
     const dedupBusy = busyAgents.filter(a => {
-      if (seenNames.has(a.name)) return false;
-      seenNames.add(a.name);
+      if (seenNames.has(sameOne(a))) return false;
+      seenNames.add(sameOne(a));
       return true;
     });
 
     // Recently-gone: in store but not currently busy, dedup by name (keep most recent)
     const recentByName = new Map<string, RecentEntry>();
+    const one = (e: RecentEntry) => sameOne({ ...e, agent: agentMap.get(e.target)?.agent });
     for (const e of Object.values(recentMap)) {
       if (busyTargets.has(e.target)) continue;
-      const prev = recentByName.get(e.name);
-      if (!prev || e.lastBusy > prev.lastBusy) recentByName.set(e.name, e);
+      const prev = recentByName.get(one(e));
+      if (!prev || e.lastBusy > prev.lastBusy) recentByName.set(one(e), e);
     }
     const recentGone = [...recentByName.values()]
-      .filter(e => !seenNames.has(e.name))
+      .filter(e => !seenNames.has(one(e)))
       .sort((a, b) => b.lastBusy - a.lastBusy)
       .slice(0, 5)
       .map(e => agentMap.get(e.target) || agents.find(a => a.name === e.name) || e);

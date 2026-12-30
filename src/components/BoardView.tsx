@@ -20,7 +20,7 @@ function useOracleStatusMap(agents: AgentState[]): Map<string, PaneStatus> {
       const oracleName = a.name.replace(/-[Oo]racle$/, "").replace(/-.*$/, "");
       const existing = m.get(oracleName);
       // Keep the most active status
-      if (!existing || a.status === "busy" || (a.status === "ready" && existing === "idle")) {
+      if (!existing || a.status === "waiting" || (a.status === "busy" && existing !== "waiting") || (a.status === "ready" && existing === "idle")) {
         m.set(oracleName, a.status);
       }
     }
@@ -246,6 +246,9 @@ function EditableCell({
 
 function OracleActivity({ status }: { status?: PaneStatus }) {
   if (!status || status === "idle") return null;
+  if (status === "waiting") {
+    return <span className="inline-flex ml-1 text-[10px] font-bold text-red-400" title="waits for you">?</span>;
+  }
   if (status === "crashed") {
     return <span className="inline-flex ml-1 w-2 h-2 rounded-full bg-red-500 animate-pulse" />;
   }

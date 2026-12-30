@@ -1,6 +1,7 @@
 import { memo, useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { roomStyle } from "../lib/constants";
 import type { AgentState } from "../lib/types";
+import { WAITS, statusWord } from "../lib/paneState";
 
 /** Extract leading number from session name: "08-neo" → 8, "0" → 0 */
 function sessionNum(name: string): number {
@@ -108,7 +109,7 @@ export const JumpOverlay = memo(function JumpOverlay({
           {filtered.map((agent, i) => {
             const style = roomStyle(agent.session);
             const displayName = agent.name.replace(/-oracle$/, "").replace(/-/g, " ");
-            const statusColor = agent.status === "busy" ? "#ffa726" : agent.status === "ready" ? "#22C55E" : "#555";
+            const statusColor = agent.status === "busy" ? "#ffa726" : agent.status === "waiting" ? WAITS.color : agent.status === "ready" ? "#22C55E" : "#555";
             const isSelected = i === selectedIdx;
             return (
               <div
@@ -145,11 +146,11 @@ export const JumpOverlay = memo(function JumpOverlay({
                 <span
                   className="text-[9px] font-mono px-1.5 py-0.5 rounded"
                   style={{
-                    background: agent.status === "busy" ? "#ffa72618" : agent.status === "ready" ? "#22C55E14" : "rgba(255,255,255,0.04)",
+                    background: agent.status === "busy" ? "#ffa72618" : agent.status === "waiting" ? WAITS.bg : agent.status === "ready" ? "#22C55E14" : "rgba(255,255,255,0.04)",
                     color: statusColor,
                   }}
                 >
-                  {agent.status}
+                  {statusWord(agent.status)}
                 </span>
               </div>
             );

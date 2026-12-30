@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { AgentAvatar } from "./AgentAvatar";
 import { roomStyle } from "../lib/constants";
+import { sameOne } from "../lib/paneState";
 import type { RecentEntry } from "../lib/store";
 import type { AgentState } from "../lib/types";
 import type { FeedLogEntry } from "./FleetGrid";
@@ -43,7 +44,7 @@ export const StageSection = memo(function StageSection({
     const seenNames = new Set<string>();
     const result: AgentState[] = [];
     for (const a of busyAgents) {
-      if (!seenNames.has(a.name)) { seenNames.add(a.name); result.push(a); }
+      if (!seenNames.has(sameOne(a))) { seenNames.add(sameOne(a)); result.push(a); }
     }
     // Sort by most recently active first (leftmost)
     result.sort((a, b) => (recentMap[b.target]?.lastBusy || 0) - (recentMap[a.target]?.lastBusy || 0));
@@ -52,13 +53,13 @@ export const StageSection = memo(function StageSection({
 
   // Ghost agents: recent but not active, shown greyed out on stage (dedup by name)
   const ghostAgents = useMemo(() => {
-    const activeNames = new Set(activeAgents.map(a => a.name));
+    const activeNames = new Set(activeAgents.map(sameOne));
     const seenNames = new Set<string>();
     return recentlyActive
-      .filter(e => !activeNames.has(e.name))
+      .filter(e => !activeNames.has(sameOne(e)))
       .filter(e => {
-        if (seenNames.has(e.name)) return false;
-        seenNames.add(e.name);
+        if (seenNames.has(sameOne(e))) return false;
+        seenNames.add(sameOne(e));
         return true;
       })
       .slice(0, 5)

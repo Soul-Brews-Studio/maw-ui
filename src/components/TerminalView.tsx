@@ -5,6 +5,7 @@ import { openWs } from "../lib/api";
 import type { Session, AgentState } from "../lib/types";
 import { uploadTerminalImage } from "../lib/terminalImageUpload";
 import { useDevice } from "../hooks/useDevice";
+import { WAITS } from "../lib/paneState";
 
 interface TerminalViewProps {
   sessions: Session[];
@@ -294,7 +295,7 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
                 const target = `${session.name}:${w.index}`;
                 const isSelected = target === selectedTarget;
                 const agent = agents.find(a => a.target === target);
-                const statusColor = agent?.status === "busy" ? "#ffa726" : agent?.status === "ready" ? "#4caf50" : "#333";
+                const statusColor = agent?.status === "busy" ? "#ffa726" : agent?.status === "waiting" ? WAITS.color : agent?.status === "ready" ? "#4caf50" : "#333";
                 return (
                   <div
                     key={target}
