@@ -51,9 +51,9 @@ export const RoomGrid = memo(function RoomGrid({ sessions, agents, onSelectAgent
           return (
             <div
               key={s.name}
-              className="rounded-3xl border backdrop-blur-xl transition-all duration-300 hover:scale-[1.01]"
+              className="rounded-3xl border transition-all duration-300 hover:scale-[1.01]"
               style={{
-                background: `${style.floor}88`,
+                background: `${style.floor}ee`,
                 borderColor: hasBusy ? `${style.accent}40` : `${style.accent}12`,
                 boxShadow: hasBusy
                   ? `0 8px 32px ${style.accent}15, 0 0 60px ${style.accent}08, inset 0 1px 0 rgba(255,255,255,0.05)`

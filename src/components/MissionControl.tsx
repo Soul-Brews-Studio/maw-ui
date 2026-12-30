@@ -118,7 +118,7 @@ export const MissionControl = memo(function MissionControl({
       <div className="absolute bottom-4 right-6 flex flex-col items-center gap-1">
         <button
           onClick={() => mc.setGroupSolo(g => !g)}
-          className="w-8 h-8 rounded-lg bg-black/50 backdrop-blur border border-white/10 text-[9px] text-white/50 hover:text-white hover:bg-white/10 cursor-pointer font-mono"
+          className="w-8 h-8 rounded-lg bg-black/80 border border-white/10 text-[9px] text-white/50 hover:text-white hover:bg-white/10 cursor-pointer font-mono"
           title={mc.groupSolo ? "Show all rooms" : "Group solo oracles"}
         >
           {mc.groupSolo ? "G" : "A"}
@@ -127,13 +127,13 @@ export const MissionControl = memo(function MissionControl({
         <Joystick onPan={mc.onJoystickPan} />
         <div className="w-6 border-t border-white/[0.06] my-0.5" />
         <button onClick={() => mc.setZoom((z) => Math.min(3, z + 0.05))}
-          className="w-8 h-8 rounded-lg bg-black/50 backdrop-blur border border-white/10 text-white/70 hover:text-white hover:bg-white/10 text-lg font-bold cursor-pointer">+</button>
+          className="w-8 h-8 rounded-lg bg-black/80 border border-white/10 text-white/70 hover:text-white hover:bg-white/10 text-lg font-bold cursor-pointer">+</button>
         <button onClick={mc.resetView}
-          className="w-8 h-6 rounded-lg bg-black/50 backdrop-blur border border-white/10 text-[9px] text-white/50 hover:text-white hover:bg-white/10 cursor-pointer font-mono">
+          className="w-8 h-6 rounded-lg bg-black/80 border border-white/10 text-[9px] text-white/50 hover:text-white hover:bg-white/10 cursor-pointer font-mono">
           {Math.round(mc.zoom * 100)}%
         </button>
         <button onClick={() => mc.setZoom((z) => Math.max(0.5, z - 0.05))}
-          className="w-8 h-8 rounded-lg bg-black/50 backdrop-blur border border-white/10 text-white/70 hover:text-white hover:bg-white/10 text-lg font-bold cursor-pointer">&minus;</button>
+          className="w-8 h-8 rounded-lg bg-black/80 border border-white/10 text-white/70 hover:text-white hover:bg-white/10 text-lg font-bold cursor-pointer">&minus;</button>
       </div>
 
       {/* Hover Preview Card */}
@@ -220,7 +220,7 @@ export const MissionControl = memo(function MissionControl({
       <div className="absolute bottom-4 left-6 flex items-center gap-2 z-20">
         <button
           onClick={() => mc.setShowSearch(true)}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/50 backdrop-blur border border-white/10 text-white/50 hover:text-[#64b5f6] hover:border-[#64b5f6]/30 cursor-pointer transition-all"
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/80 border border-white/10 text-white/50 hover:text-[#64b5f6] hover:border-[#64b5f6]/30 cursor-pointer transition-all"
           title="Search Oracle (⌘K)"
         >
           <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">

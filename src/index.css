@@ -26,14 +26,8 @@ button, [role="button"], a[href], summary { cursor: pointer; }
 @keyframes sparkle { 0% { opacity: 0; transform: scale(0); } 50% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0); } }
 @keyframes room-pulse { 0%, 100% { stroke-opacity: 0.2; } 50% { stroke-opacity: 0.5; } }
 
-/* Chibi spin (busy avatars) */
-@keyframes chibi-spin {
-  0% { transform: scaleX(1); }
-  25% { transform: scaleX(0.15); }
-  50% { transform: scaleX(-1); }
-  75% { transform: scaleX(0.15); }
-  100% { transform: scaleX(1); }
-}
+/* Whoever works hops a little; the face stays to be seen (a spin was thin as a coin half of the time) */
+@keyframes chibi-hop { 0%, 60%, 100% { transform: translateY(0); } 20% { transform: translateY(-4px); } 40% { transform: translateY(-1px); } }
 
 /* Hover preview card */
 @keyframes fadeSlideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
@@ -49,3 +43,8 @@ button, [role="button"], a[href], summary { cursor: pointer; }
 @keyframes orbital-res { 0% { width: 90px; height: 90px; opacity: 0.6; } 100% { width: 220px; height: 220px; opacity: 0; } }
 @keyframes orbital-glow { 0%, 100% { box-shadow: 0 0 8px var(--tw-shadow-color, rgba(76,175,80,0.3)); } 50% { box-shadow: 0 0 20px var(--tw-shadow-color, rgba(76,175,80,0.6)); } }
 @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* A cartoon needs a few pictures a second, not 120: the same movement in steps, so that the page rests in between */
+svg [style*="animation"], [style*="animation"] svg { animation-timing-function: steps(3, end) !important; }
+svg [style*="typing-arm"] { animation-duration: 0.6s !important; animation-timing-function: steps(1, end) !important; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
