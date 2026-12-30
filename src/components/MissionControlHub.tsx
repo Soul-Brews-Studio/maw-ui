@@ -1,4 +1,5 @@
 import { memo, useRef } from "react";
+import { personButton } from "../lib/personButton";
 import { AgentAvatar } from "./AgentAvatar";
 import { roomStyle } from "../lib/constants";
 import type { AgentState } from "../lib/types";
@@ -48,6 +49,7 @@ export const MissionControlHub = memo(function MissionControlHub({
             const ay = 500 + (row - (rows - 1) / 2) * spacing;
             return (
               <g key={a.target} transform={`translate(${ax},${ay})`} className="cursor-pointer"
+                {...personButton(a)}
                 onClick={() => {
                   const room = roomStyle(a.session);
                   const pos = { x: window.innerWidth / 2 + 50, y: 80 };

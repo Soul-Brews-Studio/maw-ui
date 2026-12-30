@@ -1,4 +1,5 @@
 import { memo, useMemo } from "react";
+import { personButton } from "../lib/personButton";
 import { AgentAvatar } from "./AgentAvatar";
 import { roomStyle } from "../lib/constants";
 import { sameOne, COLOR } from "../lib/paneState";
@@ -167,6 +168,7 @@ export const StageSection = memo(function StageSection({
                 onMouseEnter={(e) => showPreview(agent, rs.accent, rs.label, e)}
                 onMouseLeave={() => hidePreview()}
                 onClick={(e) => onAgentClick(agent, rs.accent, rs.label, e)}
+                {...personButton(agent)}
               >
                 <div
                   className="absolute -top-2 left-1/2 -translate-x-1/2 w-24 h-28 pointer-events-none"
@@ -207,6 +209,7 @@ export const StageSection = memo(function StageSection({
                 onMouseEnter={(e) => showPreview(agent, rs.accent, rs.label, e)}
                 onMouseLeave={() => hidePreview()}
                 onClick={(e) => onAgentClick(agent, rs.accent, rs.label, e)}
+                {...personButton(agent)}
               >
                 <svg viewBox="-40 -50 80 80" width={size} height={size} overflow="visible" style={{ transition: "width 2s ease-out, height 2s ease-out" }}>
                   <AgentAvatar

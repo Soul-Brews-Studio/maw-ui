@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { personButton } from "../lib/personButton";
 import { placeOf, sessionLabel } from "../lib/sessionLabels";
 import { ansiToHtml } from "../lib/ansi";
 import { roomStyle } from "../lib/constants";
@@ -18,7 +19,8 @@ interface TerminalViewProps {
 }
 
 export const TerminalView = memo(function TerminalView({ sessions, agents, connected, onSelectAgent, initialTarget }: TerminalViewProps) {
-  const { isNarrow } = useDevice();
+  const { isNarrow, isTouch } = useDevice();
+  const hands = isNarrow || isTouch; // no keyboard at hand: a field to write in, and the keys as buttons
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -309,6 +311,7 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
                       borderLeft: isSelected ? `3px solid ${style.accent}` : "3px solid transparent",
                     }}
                     onClick={() => selectWindow(target)}
+                    {...personButton(agent ?? { name: w.name, status: "idle" }, () => selectWindow(target))}
                   >
                     <span className="text-[11px] font-mono text-white/30 w-4 text-right flex-shrink-0">{w.index}</span>
                     <span className="text-[12px] font-mono truncate" style={{ color: isSelected ? style.accent : "#999" }}>
@@ -392,15 +395,17 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
         </div>
 
         {/* Input line */}
-        {isNarrow && (
+        {hands && (
           <div aria-label="Terminal assist keys" className="flex gap-1 overflow-x-auto border-t border-white/[0.06] p-1.5">
             {[["Tab", "\t"], ["Esc", "\x1b"], ["^C", "\x03"], ["^D", "\x04"], ["↑", "\x1b[A"], ["↓", "\x1b[B"], ["←", "\x1b[D"], ["→", "\x1b[C"]].map(([label, value]) => (
               <button key={label} className="min-w-10 rounded bg-white/[0.06] px-2 py-1.5 font-mono text-xs text-white/60" onClick={() => sendKey(value)}>{label}</button>
             ))}
           </div>
         )}
-        {isNarrow && (
+        {hands && (
           <div className="flex items-end gap-2 p-2 border-t border-white/[0.06]" style={{ background: "#0d0d14" }}>
+            <button className="h-10 w-10 rounded-lg bg-white/[0.05] disabled:opacity-30" aria-label="Attach a picture" disabled={!selectedTarget || uploading}
+              onClick={() => fileInputRef.current?.click()}>{uploading ? "⏳" : "📎"}</button>
             <textarea
               aria-label="Terminal input"
               value={inputBuf}
@@ -425,7 +430,7 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
           </div>
         )}
         <div
-          className={`${isNarrow ? "hidden" : "flex"} items-start px-3 py-1.5 border-t border-white/[0.06] font-mono text-[13px] min-h-[32px]`}
+          className={`${hands ? "hidden" : "flex"} items-start px-3 py-1.5 border-t border-white/[0.06] font-mono text-[13px] min-h-[32px]`}
           style={{ background: "#0d0d14" }}
         >
           {/* 📎 attach — target-aware: disabled until a window is selected */}
@@ -461,12 +466,14 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
           {sendQueue.length > 0 && (
             <span className="text-white/30 text-[11px] ml-2">({sendQueue.length} queued)</span>
           )}
+          <button className="ml-auto rounded bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] text-white/60 hover:text-white disabled:opacity-30" disabled={!selectedTarget}
+            title="Press Esc in the terminal of the agent" onMouseDown={(e) => e.preventDefault()} onClick={() => sendKey("\x1b")}>Esc</button>
           {(inputBuf || sendQueue.length > 0) && (
             <span
-              className="ml-auto text-white/30 text-[11px] cursor-pointer hover:text-red-400 px-2 rounded"
+              className="text-white/30 text-[11px] cursor-pointer hover:text-red-400 px-2 rounded"
               onClick={() => { setInputBuf(""); setSendQueue([]); }}
             >
-              esc
+              clear
             </span>
           )}
         </div>

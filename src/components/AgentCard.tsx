@@ -1,4 +1,5 @@
 import { memo, useState } from "react";
+import { personButton } from "../lib/personButton";
 import { placeOf } from "../lib/sessionLabels";
 import { AgentAvatar } from "./AgentAvatar";
 import type { AgentState } from "../lib/types";
@@ -18,6 +19,7 @@ export const AgentCard = memo(function AgentCard({ agent, accent, onClick }: Age
     <div
       className="relative flex flex-col items-center gap-1 cursor-pointer"
       onClick={onClick}
+      {...personButton(agent, onClick)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >

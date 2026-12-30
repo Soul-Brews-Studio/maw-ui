@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useRef, useMemo } from "react";
+import { personButton } from "../lib/personButton";
 import { sessionLabel } from "../lib/sessionLabels";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { roomStyle, agentColor } from "../lib/constants";
@@ -99,6 +100,7 @@ const OverviewTile = memo(function OverviewTile({
         boxShadow: isBusy ? `0 0 20px ${accent}10` : "0 2px 8px rgba(0,0,0,0.3)",
       }}
       onClick={onClick}
+      {...personButton(agent, onClick)}
     >
       {/* Header */}
       <div

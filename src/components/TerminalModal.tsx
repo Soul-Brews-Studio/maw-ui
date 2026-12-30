@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState, useCallback, useEffect } from "react";
+import { useDevice } from "../hooks/useDevice";
 import type { AgentState } from "../lib/types";
 import { canControl } from "../lib/controls";
 import { uploadTerminalImage } from "../lib/terminalImageUpload";
@@ -28,6 +29,9 @@ export function TerminalModal({ agent, send, onClose, onNavigate, onSelectSiblin
   const xtermRef = useRef<XTerminalHandle>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const { isTouch } = useDevice();
+  const [words, setWords] = useState("");
+  const sendWords = () => { if (words) { xtermRef.current?.inject(`${words}\r`); setWords(""); } };
   const [toast, setToast] = useState<{ msg: string; kind: "ok" | "warn" | "err" } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -133,6 +137,14 @@ export function TerminalModal({ agent, send, onClose, onNavigate, onSelectSiblin
             >
               restart
             </button>}
+            <button
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => xtermRef.current?.inject("\x1b")}
+              className="min-h-8 px-2.5 py-1 rounded text-[11px] font-mono text-white/60 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] transition-colors"
+              title="Press Esc in the terminal of the agent (the Esc key closes this window)"
+            >
+              Esc
+            </button>
             {siblings.length > 1 && (
               <span className="text-[9px] text-white/20 tracking-wider">Alt+1-{Math.min(9, siblings.length)}</span>
             )}
@@ -159,6 +171,15 @@ export function TerminalModal({ agent, send, onClose, onNavigate, onSelectSiblin
             />
           </Suspense>
         </div>
+
+        {/* A tablet has no keyboard at hand: a field to write in */}
+        {isTouch && (
+          <form className="flex items-center gap-2 p-2 border-t border-white/[0.06] bg-[#0d0d14]" onSubmit={(e) => { e.preventDefault(); sendWords(); }}>
+            <input aria-label={`Write to ${agent.name}`} value={words} onChange={(e) => setWords(e.target.value)} enterKeyHint="send" autoComplete="off" autoCapitalize="none"
+              className="min-h-11 flex-1 min-w-0 rounded-lg bg-white/[0.06] px-3 font-mono text-base text-white outline-none" placeholder={agent.status === "waiting" ? "Waits for an answer: tap the terminal and press its number" : `Write to ${cleanName(agent.name)}`} disabled={agent.status === "waiting"} />
+            <button type="submit" disabled={!words} className="min-h-11 rounded-lg bg-cyan-500/20 px-4 text-sm text-cyan-200 disabled:opacity-30">Send</button>
+          </form>
+        )}
       </div>
 
       {/* Attach toast — "sent to <agent>" / error */}

@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { personButton } from "../lib/personButton";
 import { placeOf } from "../lib/sessionLabels";
 import { AgentAvatar } from "./AgentAvatar";
 import type { AgentState } from "../lib/types";
@@ -94,6 +95,7 @@ export const MissionControlCluster = memo(function MissionControlCluster({
             )}
             <g
               transform={`scale(${scale})`}
+              {...personButton(agent, () => onAgentClick(agent, ax, ay, { label: s.style.label, accent: s.style.accent }))}
               onMouseEnter={() => {
                 setHoveredAgent(agent.target);
                 showPreview(agent, { label: s.style.label, accent: s.style.accent }, ax, ay);
