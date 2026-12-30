@@ -5,6 +5,7 @@ import { subscribeCapture, fetchCaptureOnce } from "../lib/capturePoller";
 import { useFps } from "./FpsCounter";
 import { useFleetStore } from "../lib/store";
 import type { AgentState, Session } from "../lib/types";
+import { WAITS, statusWord } from "../lib/paneState";
 
 /** Extract leading number from session name: "08-neo" → 8, "0" → 0 */
 function sessionNum(name: string): number {
@@ -49,7 +50,7 @@ const OverviewTile = memo(function OverviewTile({
 
   const displayName = agent.name.replace(/-oracle$/, "").replace(/-/g, " ");
   const isBusy = agent.status === "busy";
-  const statusColor = isBusy ? "#ffa726" : agent.status === "ready" ? "#22C55E" : "#555";
+  const statusColor = isBusy ? "#ffa726" : agent.status === "waiting" ? WAITS.color : agent.status === "ready" ? "#22C55E" : "#555";
 
   // IntersectionObserver — only poll when visible
   const [visible, setVisible] = useState(false);
@@ -137,11 +138,11 @@ const OverviewTile = memo(function OverviewTile({
         <span
           className={compact ? "ml-auto text-[8px] font-mono px-1 rounded" : "ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded"}
           style={{
-            background: isBusy ? "#ffa72618" : agent.status === "ready" ? "#22C55E14" : "rgba(255,255,255,0.04)",
+            background: isBusy ? "#ffa72618" : agent.status === "waiting" ? WAITS.bg : agent.status === "ready" ? "#22C55E14" : "rgba(255,255,255,0.04)",
             color: statusColor,
           }}
         >
-          {agent.status}
+          {statusWord(agent.status)}
         </span>
       </div>
 
@@ -171,7 +172,8 @@ export const OverviewGrid = memo(function OverviewGrid({
   const compact = density === "compact";
   const busyCount = agents.filter(a => a.status === "busy").length;
   const readyCount = agents.filter(a => a.status === "ready").length;
-  const idleCount = agents.length - busyCount - readyCount;
+  const waitCount = agents.filter(a => a.status === "waiting").length;
+  const idleCount = agents.length - busyCount - readyCount - waitCount;
 
   // Group agents by session, with optional solo oracle merging
   const sessionGroups = useMemo(() => {
@@ -209,6 +211,12 @@ export const OverviewGrid = memo(function OverviewGrid({
           <span style={{ color: fps >= 50 ? "#4caf50" : fps >= 30 ? "#ffa726" : "#ef5350" }}>{fps} fps</span>
         </div>
         <div className="flex items-center gap-5 text-sm font-mono">
+          {waitCount > 0 && (
+            <span className="flex items-center gap-2" style={{ color: WAITS.color }}>
+              <span className="w-2 h-2 rounded-full" style={{ background: WAITS.color }} />
+              {waitCount} {waitCount === 1 ? "waits" : "wait"} for you
+            </span>
+          )}
           {busyCount > 0 && (
             <span className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#ffa726] animate-pulse" />

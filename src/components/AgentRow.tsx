@@ -7,6 +7,7 @@ import type { Team } from "./TeamPanel";
 import { COLOR_MAP } from "./TeamPanel";
 import { guessCommand } from "../lib/constants";
 import { useAgentPreview } from "../lib/previewStore";
+import { WAITS, statusWord } from "../lib/paneState";
 
 const isTouch = typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
 
@@ -100,10 +101,10 @@ function AgentInfo({ agent, isBusy, displayName, accent, agoLabel, feedLog, team
           {displayName}
         </span>
         <span className="text-[11px] font-mono px-2.5 py-1 rounded-md flex-shrink-0" style={{
-          background: isBusy ? "#ffa72620" : agent.status === "ready" ? "#22C55E18" : agent.status === "crashed" ? "#ef444420" : "rgba(255,255,255,0.06)",
-          color: isBusy ? "#ffa726" : agent.status === "ready" ? "#22C55E" : agent.status === "crashed" ? "#ef4444" : "#94A3B8",
+          background: isBusy ? "#ffa72620" : agent.status === "waiting" ? WAITS.bg : agent.status === "ready" ? "#22C55E18" : agent.status === "crashed" ? "#ef444420" : "rgba(255,255,255,0.06)",
+          color: isBusy ? "#ffa726" : agent.status === "waiting" ? WAITS.color : agent.status === "ready" ? "#22C55E" : agent.status === "crashed" ? "#ef4444" : "#94A3B8",
         }}>
-          {agent.status}
+          {statusWord(agent.status)}
         </span>
         {(() => {
           let label: string | undefined;

@@ -8,6 +8,7 @@ import { useFleetStore } from "../lib/store";
 import { useAgentPreview } from "../lib/previewStore";
 import { useFeedStatusStore, useLiveStatus, useAllStatuses } from "../lib/feedStatusStore";
 import type { AgentState, Session, AgentEvent, PaneStatus } from "../lib/types";
+import { WAITS } from "../lib/paneState";
 
 // ─── Token types ────────────────────────────────────────────────────
 interface TokenSession {
@@ -61,6 +62,7 @@ const STATUS_CONFIG: Record<PaneStatus, { color: string; bg: string; glow: strin
   ready:   { color: "#22c55e", bg: "rgba(34,197,94,0.10)",  glow: "0 0 6px rgba(34,197,94,0.3)",  label: "READY",   dot: "bg-emerald-400 shadow-[0_0_4px_#4caf50]" },
   idle:    { color: "#64748b", bg: "rgba(100,116,139,0.06)", glow: "none",                         label: "IDLE",    dot: "bg-white/20" },
   crashed: { color: "#ef4444", bg: "rgba(239,68,68,0.14)",  glow: "0 0 8px rgba(239,68,68,0.4)",  label: "CRASHED", dot: "bg-red-500 animate-pulse shadow-[0_0_6px_#ef4444]" },
+  waiting: { color: WAITS.color, bg: "rgba(255,82,82,0.14)", glow: "0 0 8px rgba(255,82,82,0.4)", label: "WAITS FOR YOU", dot: "bg-red-400 animate-pulse" },
 };
 
 // ─── Status Overview Panel ──────────────────────────────────────────
@@ -144,7 +146,8 @@ function StatusOverview({ agents, feedActive, agentFeedLog, onSelectAgent, send 
   const statuses = useAllStatuses();
   const busyCount = agents.filter(a => (statuses[a.target] || "idle") === "busy").length;
   const readyCount = agents.filter(a => (statuses[a.target] || "idle") === "ready").length;
-  const idleCount = agents.length - busyCount - readyCount;
+  const waitCount = agents.filter(a => statuses[a.target] === "waiting").length;
+  const idleCount = agents.length - busyCount - readyCount - waitCount;
 
   const handleCommand = useCallback((target: string, text: string) => {
     send({ type: "send", target, text: text + "\n" });
@@ -165,6 +168,12 @@ function StatusOverview({ agents, feedActive, agentFeedLog, onSelectAgent, send 
       <div className="flex items-center gap-4 px-1">
         <h2 className="text-sm font-bold tracking-widest text-white/60 uppercase">Status</h2>
         <div className="flex items-center gap-3 ml-auto">
+          {waitCount > 0 && (
+            <span className="flex items-center gap-1.5 text-xs font-mono" style={{ color: WAITS.color }}>
+              <span className="w-2 h-2 rounded-full" style={{ background: WAITS.color }} />
+              <span className="font-bold">{waitCount}</span> {waitCount === 1 ? "waits" : "wait"} for you
+            </span>
+          )}
           {busyCount > 0 && (
             <span className="flex items-center gap-1.5 text-xs font-mono">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_6px_#ffa726]" />

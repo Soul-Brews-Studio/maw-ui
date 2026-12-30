@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef, useState, useCallback, useEffect } from "react"
 import type { AgentState } from "../lib/types";
 import { uploadTerminalImage } from "../lib/terminalImageUpload";
 import type { XTerminalHandle } from "./XTerminal";
+import { WAITS } from "../lib/paneState";
 
 const XTerminal = lazy(() => import("./XTerminal").then(m => ({ default: m.XTerminal })));
 
@@ -22,6 +23,7 @@ const STATUS_DOT: Record<string, string> = {
   busy: "#fdd835",
   ready: "#4caf50",
   idle: "#666",
+  waiting: WAITS.color,
 };
 
 export function TerminalModal({ agent, send, onClose, onNavigate, onSelectSibling, siblings }: TerminalModalProps) {

@@ -4,6 +4,7 @@ import { agentColor } from "../lib/constants";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { subscribeCapture } from "../lib/capturePoller";
 import type { AgentState } from "../lib/types";
+import { WAITS, statusWord } from "../lib/paneState";
 
 interface VSAgentPanelProps {
   agent: AgentState | null;
@@ -101,11 +102,11 @@ export const VSAgentPanel = memo(function VSAgentPanel({ agent, send, onPickAgen
         <span
           className="text-[10px] font-mono px-2 py-0.5 rounded-md flex-shrink-0"
           style={{
-            background: status === "busy" ? "#ffa72620" : status === "ready" ? "#22C55E18" : "rgba(255,255,255,0.06)",
-            color: status === "busy" ? "#ffa726" : status === "ready" ? "#22C55E" : "#94A3B8",
+            background: status === "busy" ? "#ffa72620" : status === "waiting" ? WAITS.bg : status === "ready" ? "#22C55E18" : "rgba(255,255,255,0.06)",
+            color: status === "busy" ? "#ffa726" : status === "waiting" ? WAITS.color : status === "ready" ? "#22C55E" : "#94A3B8",
           }}
         >
-          {status}
+          {statusWord(status)}
         </span>
         <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="#666" strokeWidth={2} className="ml-auto flex-shrink-0">
           <path d="M6 9l6 6 6-6" />

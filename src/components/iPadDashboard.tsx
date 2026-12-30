@@ -11,6 +11,7 @@ import { isVisible } from "../lib/visibility";
 import { useDevice } from "../hooks/useDevice";
 import { FULL_COMMANDS } from "../quickCommands";
 import type { AgentState, PaneStatus } from "../lib/types";
+import { WAITS } from "../lib/paneState";
 
 // --- Status colors ---
 const STATUS: Record<PaneStatus, { color: string; bg: string; label: string }> = {
@@ -18,11 +19,12 @@ const STATUS: Record<PaneStatus, { color: string; bg: string; label: string }> =
   ready:   { color: "#4caf50", bg: "rgba(76,175,80,0.12)", label: "READY" },
   idle:    { color: "#666",    bg: "rgba(102,102,102,0.08)", label: "IDLE" },
   crashed: { color: "#ef4444", bg: "rgba(239,68,68,0.14)",   label: "CRASHED" },
+  waiting: { color: WAITS.color, bg: WAITS.bg, label: "WAITS FOR YOU" },
 };
 
 // ChibiPortrait only supports non-crashed states; fall back to idle.
 const chibiStatus = (s: PaneStatus): "busy" | "ready" | "idle" =>
-  s === "crashed" ? "idle" : s;
+  s === "crashed" ? "idle" : s === "waiting" ? "ready" : s;
 
 // --- Agent Mini Card (touch-friendly 44px+ targets) ---
 function AgentCard({ agent, selected, onSelect }: { agent: AgentState; selected: boolean; onSelect: () => void }) {
@@ -63,6 +65,7 @@ function FleetSidebar({ agents, selectedAgent, onSelectAgent, collapsed }: {
 }) {
   const busyCount = agents.filter(a => a.status === "busy").length;
   const readyCount = agents.filter(a => a.status === "ready").length;
+  const waitCount = agents.filter(a => a.status === "waiting").length;
 
   if (collapsed) {
     // Compact strip — just dots
@@ -80,7 +83,7 @@ function FleetSidebar({ agents, selectedAgent, onSelectAgent, collapsed }: {
             </button>
           );
         })}
-        <span className="text-[10px] text-white/30 ml-1">{busyCount}B {readyCount}R</span>
+        <span className="text-[10px] text-white/30 ml-1">{waitCount > 0 && <span style={{ color: WAITS.color }}>{waitCount}? </span>}{busyCount}B {readyCount}R</span>
       </div>
     );
   }
@@ -90,7 +93,7 @@ function FleetSidebar({ agents, selectedAgent, onSelectAgent, collapsed }: {
       {/* Header */}
       <div className="px-3 py-3 flex items-center gap-2" style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
         <span className="text-sm font-bold text-cyan-400 tracking-wider">FLEET</span>
-        <span className="ml-auto text-[10px] text-white/30">{busyCount}B {readyCount}R {agents.length - busyCount - readyCount}I</span>
+        <span className="ml-auto text-[10px] text-white/30">{waitCount > 0 && <span style={{ color: WAITS.color }}>{waitCount}? </span>}{busyCount}B {readyCount}R {agents.length - waitCount - busyCount - readyCount}I</span>
       </div>
       {/* Agent list */}
       <div className="flex-1 overflow-y-auto px-2 py-2 space-y-1" style={{ overscrollBehavior: "contain" }}>

@@ -4,6 +4,7 @@ import { agentColor, PREVIEW_CARD } from "../lib/constants";
 import { subscribeCapture } from "../lib/capturePoller";
 import { useAgentPreview } from "../lib/previewStore";
 import type { AgentState, AgentEvent } from "../lib/types";
+import { WAITS } from "../lib/paneState";
 
 interface HoverPreviewCardProps {
   agent: AgentState;
@@ -25,6 +26,7 @@ const STATUS_COLORS: Record<string, string> = {
   ready: "#4caf50",
   idle: "#666",
   crashed: "#ef4444",
+  waiting: WAITS.color,
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -32,6 +34,7 @@ const STATUS_LABELS: Record<string, string> = {
   ready: "READY",
   idle: "IDLE",
   crashed: "CRASHED",
+  waiting: "WAITS FOR YOU",
 };
 
 // trimCapture replaced by shared processCapture from ansi.ts
