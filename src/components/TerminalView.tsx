@@ -2,6 +2,7 @@ import { memo, useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { ansiToHtml } from "../lib/ansi";
 import { roomStyle } from "../lib/constants";
 import { openWs } from "../lib/api";
+import { asks, holdsBack, keys, line } from "../lib/say";
 import type { Session, AgentState } from "../lib/types";
 import { uploadTerminalImage } from "../lib/terminalImageUpload";
 import { useDevice } from "../hooks/useDevice";
@@ -38,6 +39,9 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
     toastTimer.current = setTimeout(() => setToast(null), 3500);
   }, []);
 
+  const selectedRef = useRef(selectedTarget);
+  selectedRef.current = selectedTarget;
+
   // Own WebSocket for capture stream (separate from main fleet WS)
   useEffect(() => {
     let alive = true;
@@ -45,6 +49,9 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
     openWs("/ws").then(ws => {
       if (!alive) { ws.close(); return; }
       wsRef.current = ws;
+      // The target is often chosen before the line is open: ask for it then, else the screen says "connecting" for ever
+      const ask = () => { if (selectedRef.current) ws.send(JSON.stringify({ type: "subscribe", target: selectedRef.current })); };
+      if (ws.readyState === WebSocket.OPEN) ask(); else ws.addEventListener("open", ask);
 
       ws.onmessage = (e) => {
         try {
@@ -72,17 +79,6 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
       ws.send(JSON.stringify({ type: "subscribe", target: selectedTarget }));
       ws.send(JSON.stringify({ type: "select", target: selectedTarget }));
     }
-  }, [selectedTarget]);
-
-  // Re-subscribe when WS reconnects
-  useEffect(() => {
-    const ws = wsRef.current;
-    if (!ws) return;
-    const handler = () => {
-      if (selectedTarget) ws.send(JSON.stringify({ type: "subscribe", target: selectedTarget }));
-    };
-    ws.addEventListener("open", handler);
-    return () => ws.removeEventListener("open", handler);
   }, [selectedTarget]);
 
   const selectWindow = useCallback((target: string) => {
@@ -117,16 +113,29 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
 
     sendingRef.current = true;
     const text = sendQueue[0];
-    ws.send(JSON.stringify({ type: "send", target: selectedTarget, text, force: true }));
+    ws.send(JSON.stringify(line(selectedTarget, text, true)));
     setTimeout(() => {
       setSendQueue(q => q.slice(1));
       sendingRef.current = false;
     }, 100);
   }, [sendQueue, selectedTarget]);
 
-  const queueSend = useCallback((text: string) => {
-    if (!text || !selectedTarget) return;
+  /** false: not sent, because a question stands on the screen and words would choose an answer */
+  const queueSend = useCallback((text: string): boolean => {
+    if (!text || !selectedTarget) return false;
+    if (holdsBack(selectedTarget, text)) {
+      showToast("Not sent: it waits for an answer. Type the number of your answer.", "warn");
+      return false;
+    }
     setSendQueue(q => [...q, text]);
+    return true;
+  }, [selectedTarget, showToast]);
+
+  const sendKey = useCallback((text: string) => {
+    const ws = wsRef.current;
+    if (ws?.readyState === WebSocket.OPEN && selectedTarget) {
+      ws.send(JSON.stringify(keys(selectedTarget, text, true)));
+    }
   }, [selectedTarget]);
 
   // Display name for the selected target (also used by the attach handler).
@@ -189,7 +198,7 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
         setInputBuf(b => b + "\n");
       } else {
         // Enter → send
-        if (inputBuf) { queueSend(inputBuf); setInputBuf(""); }
+        if (inputBuf && queueSend(inputBuf)) setInputBuf("");
       }
     } else if (e.key === "Backspace") {
       e.preventDefault();
@@ -209,20 +218,13 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
       }).catch(() => {});
     } else if (e.key === "Tab") {
       e.preventDefault();
-      queueSend(inputBuf + "\t");
+      sendKey(inputBuf + "\t");
       setInputBuf("");
     } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       setInputBuf(b => b + e.key);
     }
-  }, [selectedTarget, inputBuf, queueSend, selectWindow, sessions]);
-
-  const sendKey = useCallback((text: string) => {
-    const ws = wsRef.current;
-    if (ws?.readyState === WebSocket.OPEN && selectedTarget) {
-      ws.send(JSON.stringify({ type: "send", target: selectedTarget, text, force: true }));
-    }
-  }, [selectedTarget]);
+  }, [selectedTarget, inputBuf, queueSend, sendKey, selectWindow, sessions]);
 
   const displayHtml = useMemo(() => {
     const query = searchQuery.trim();
@@ -407,16 +409,16 @@ export const TerminalView = memo(function TerminalView({ sessions, agents, conne
                 event.stopPropagation();
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
-                  if (inputBuf) { queueSend(inputBuf); setInputBuf(""); }
+                  if (inputBuf && queueSend(inputBuf)) setInputBuf("");
                 }
               }}
               className="min-h-10 max-h-28 flex-1 resize-none rounded-lg bg-white/[0.05] px-3 py-2 font-mono text-sm text-white outline-none disabled:opacity-40"
-              placeholder={selectedTarget ? "Type a command…" : "Select a session"}
+              placeholder={!selectedTarget ? "Select a session" : asks(selectedTarget) ? "Waits for an answer: its number" : "Type a command…"}
             />
             <button
               className="h-10 rounded-lg bg-blue-500/20 px-4 text-sm text-blue-200 disabled:opacity-30"
               disabled={!selectedTarget || !inputBuf}
-              onClick={() => { if (inputBuf) { queueSend(inputBuf); setInputBuf(""); } }}
+              onClick={() => { if (inputBuf && queueSend(inputBuf)) setInputBuf(""); }}
             >Send</button>
           </div>
         )}

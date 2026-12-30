@@ -3,6 +3,7 @@ import { AgentAvatar } from "./AgentAvatar";
 import { agentColor } from "../lib/constants";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { subscribeCapture } from "../lib/capturePoller";
+import { holdsBack, line } from "../lib/say";
 import type { AgentState } from "../lib/types";
 
 interface VSAgentPanelProps {
@@ -45,8 +46,8 @@ export const VSAgentPanel = memo(function VSAgentPanel({ agent, send, onPickAgen
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      if (inputBuf && agent) {
-        send({ type: "send", target: agent.target, text: inputBuf });
+      if (inputBuf && agent && !holdsBack(agent.target, inputBuf)) {
+        send(line(agent.target, inputBuf));
         setInputBuf("");
       }
     } else if (e.key === "c" && e.ctrlKey) {

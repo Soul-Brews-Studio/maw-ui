@@ -1,6 +1,7 @@
 import { memo, useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useFleetStore } from "../lib/store";
 import { agentColor } from "../lib/constants";
+import { asks, holdsBack, reply as sayReply } from "../lib/say";
 import type { AskItem } from "../lib/types";
 import { useVisibleInterval, isVisible } from "../lib/visibility";
 import { ageLabel, fetchCrossTeamQueue, type CrossTeamQueueItem, type CrossTeamQueueResponse, type QueueTeam } from "../lib/crossTeamQueue";
@@ -26,19 +27,20 @@ function AskCard({ ask, send, onClose }: { ask: AskItem; send: (msg: object) => 
   const accent = agentColor(ask.oracle);
   const style = TYPE_STYLE[ask.type] || TYPE_STYLE.input;
 
+  const waits = asks(ask.target); // a question on the screen: it takes a digit, not words
+
   const sendReply = useCallback((reply: string) => {
-    if (!ask.target) return;
-    send({ type: "send", target: ask.target, text: reply });
-    setTimeout(() => send({ type: "send", target: ask.target, text: "\r" }), 50);
+    if (!ask.target || holdsBack(ask.target, reply)) return;
+    sayReply(send, ask.target, reply);
     setSent(true);
     setTimeout(() => dismissAsk(ask.id), 600);
   }, [ask, send, dismissAsk]);
 
   const handleSend = useCallback(() => {
-    if (!text.trim()) return;
+    if (!text.trim() || holdsBack(ask.target, text)) return;
     sendReply(text.trim());
     setText("");
-  }, [text, sendReply]);
+  }, [text, sendReply, ask.target]);
 
   if (sent) {
     return (
@@ -75,14 +77,14 @@ function AskCard({ ask, send, onClose }: { ask: AskItem; send: (msg: object) => 
 
       {/* Actions */}
       <div className="flex items-center gap-1.5">
-        {(ask.type === "plan" || ask.type === "attention") && (
+        {!waits && (ask.type === "plan" || ask.type === "attention") && (
           <button className="px-3 py-1.5 rounded-lg text-xs font-semibold active:scale-95 transition-all"
             style={{ background: "rgba(34,197,94,0.15)", color: "#22c55e" }}
             onClick={() => sendReply("y")}>
             Approve
           </button>
         )}
-        {ask.type === "plan" && (
+        {!waits && ask.type === "plan" && (
           <button className="px-3 py-1.5 rounded-lg text-xs font-semibold active:scale-95 transition-all"
             style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444" }}
             onClick={() => sendReply("n")}>
@@ -92,7 +94,7 @@ function AskCard({ ask, send, onClose }: { ask: AskItem; send: (msg: object) => 
         <input ref={inputRef} type="text" value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
-          placeholder="Reply..."
+          placeholder={waits ? "The number of your answer" : "Reply..."}
           className="flex-1 min-w-0 px-3 py-1.5 rounded-lg text-xs text-white outline-none placeholder:text-white/20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-clear-button]:hidden [&::-ms-clear]:hidden"
           style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.06)", WebkitAppearance: "none" as const }}
           enterKeyHint="send" autoComplete="off" autoCorrect="off"
