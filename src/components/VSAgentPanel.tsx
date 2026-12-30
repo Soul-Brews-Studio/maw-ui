@@ -4,7 +4,7 @@ import { agentColor } from "../lib/constants";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { subscribeCapture } from "../lib/capturePoller";
 import type { AgentState } from "../lib/types";
-import { WAITS, statusWord } from "../lib/paneState";
+import { statusWord, INK, TINT } from "../lib/paneState";
 
 interface VSAgentPanelProps {
   agent: AgentState | null;
@@ -102,8 +102,8 @@ export const VSAgentPanel = memo(function VSAgentPanel({ agent, send, onPickAgen
         <span
           className="text-[10px] font-mono px-2 py-0.5 rounded-md flex-shrink-0"
           style={{
-            background: status === "busy" ? "#ffa72620" : status === "waiting" ? WAITS.bg : status === "ready" ? "#22C55E18" : "rgba(255,255,255,0.06)",
-            color: status === "busy" ? "#ffa726" : status === "waiting" ? WAITS.color : status === "ready" ? "#22C55E" : "#94A3B8",
+            background: TINT[status],
+            color: INK[status],
           }}
         >
           {statusWord(status)}

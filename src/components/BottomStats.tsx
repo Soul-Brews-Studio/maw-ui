@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { AgentState, AgentEvent } from "../lib/types";
-import { WAITS } from "../lib/paneState";
+import { WAITS, COLOR, INK } from "../lib/paneState";
 
 interface BottomStatsProps {
   agents: AgentState[];
@@ -23,13 +23,13 @@ export const BottomStats = memo(function BottomStats({ agents }: BottomStatsProp
         </span>
       )}
       <span className="flex items-center gap-1.5">
-        <span className="w-2 h-2 rounded-full bg-yellow-400" />
-        <strong className="text-yellow-400 text-xs">{busyCount}</strong>
+        <span className="w-2 h-2 rounded-full" style={{ background: COLOR.busy }} />
+        <strong className="text-xs" style={{ color: INK.busy }}>{busyCount}</strong>
         <span className="text-[10px] text-white/50">busy</span>
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="w-2 h-2 rounded-full bg-emerald-400" />
-        <strong className="text-emerald-400 text-xs">{readyCount}</strong>
+        <span className="w-2 h-2 rounded-full" style={{ background: COLOR.ready }} />
+        <strong className="text-xs" style={{ color: INK.ready }}>{readyCount}</strong>
         <span className="text-[10px] text-white/50">ready</span>
       </span>
       <span className="flex items-center gap-1.5">
@@ -42,7 +42,7 @@ export const BottomStats = memo(function BottomStats({ agents }: BottomStatsProp
           className="h-full rounded-full transition-all duration-700"
           style={{
             width: `${Math.min(100, (busyCount / Math.max(1, agents.length)) * 100)}%`,
-            background: busyCount > 5 ? "#ef5350" : busyCount > 2 ? "#fdd835" : "#4caf50",
+            background: COLOR.busy,
           }}
         />
       </div>

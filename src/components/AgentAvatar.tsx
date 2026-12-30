@@ -2,14 +2,14 @@ import { memo } from "react";
 import { agentColor, agentIcon } from "../lib/constants";
 import { useAgentPreview } from "../lib/previewStore";
 import type { PaneStatus } from "../lib/types";
-import { WAITS } from "../lib/paneState";
+import { COLOR } from "../lib/paneState";
 
 const STATUS_FX: Record<PaneStatus, { color: string; aura: number; sparkle: boolean; typing: boolean }> = {
-  ready:   { color: "#4caf50", aura: 1, sparkle: false, typing: false },
-  busy:    { color: "#fdd835", aura: 2, sparkle: true,  typing: true  },
-  idle:    { color: "#666",    aura: 0, sparkle: false, typing: false },
+  ready:   { color: COLOR.ready, aura: 1, sparkle: false, typing: false },
+  busy:    { color: COLOR.busy, aura: 2, sparkle: true,  typing: true  },
+  idle:    { color: COLOR.idle, aura: 0, sparkle: false, typing: false },
   crashed: { color: "#ef4444", aura: 0, sparkle: false, typing: false },
-  waiting: { color: WAITS.color, aura: 1, sparkle: false, typing: false },
+  waiting: { color: COLOR.waiting, aura: 1, sparkle: false, typing: false },
 };
 
 interface AgentAvatarProps {
@@ -229,7 +229,7 @@ export const AgentAvatar = memo(function AgentAvatar({ name, target, status, pre
       {/* Waits for the person: a question mark, not only a colour */}
       {status === "waiting" && (
         <g style={{ animation: "agent-pulse 1.2s ease-in-out infinite" }}>
-          <circle cx={21} cy={-34} r={10} fill={WAITS.color} stroke="#fff" strokeWidth={1.5} />
+          <circle cx={21} cy={-34} r={10} fill={COLOR.waiting} stroke="#fff" strokeWidth={1.5} />
           <text x={21} y={-29.5} textAnchor="middle" fontSize={13} fontWeight="bold" fill="#fff">?</text>
         </g>
       )}

@@ -11,13 +11,13 @@ import { isVisible } from "../lib/visibility";
 import { useDevice } from "../hooks/useDevice";
 import { FULL_COMMANDS } from "../quickCommands";
 import type { AgentState, PaneStatus } from "../lib/types";
-import { WAITS } from "../lib/paneState";
+import { WAITS, INK, TINT } from "../lib/paneState";
 
 // --- Status colors ---
 const STATUS: Record<PaneStatus, { color: string; bg: string; label: string }> = {
-  busy:    { color: "#fdd835", bg: "rgba(253,216,53,0.12)", label: "BUSY" },
-  ready:   { color: "#4caf50", bg: "rgba(76,175,80,0.12)", label: "READY" },
-  idle:    { color: "#666",    bg: "rgba(102,102,102,0.08)", label: "IDLE" },
+  busy:    { color: INK.busy, bg: TINT.busy, label: "BUSY" },
+  ready:   { color: INK.ready, bg: TINT.ready, label: "READY" },
+  idle:    { color: INK.idle, bg: TINT.idle, label: "IDLE" },
   crashed: { color: "#ef4444", bg: "rgba(239,68,68,0.14)",   label: "CRASHED" },
   waiting: { color: WAITS.color, bg: WAITS.bg, label: "WAITS FOR YOU" },
 };

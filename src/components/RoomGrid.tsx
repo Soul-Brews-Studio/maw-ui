@@ -1,4 +1,5 @@
 import { memo, useMemo } from "react";
+import { COLOR } from "../lib/paneState";
 import { roomStyle } from "../lib/constants";
 import { AgentCard } from "./AgentCard";
 import { isRemoteSource } from "../lib/source";
@@ -33,7 +34,7 @@ export const RoomGrid = memo(function RoomGrid({ sessions, agents, onSelectAgent
             className="h-full rounded-full transition-all duration-500"
             style={{
               width: `${Math.min(100, (busyCount / Math.max(1, agents.length)) * 100)}%`,
-              background: busyCount > 5 ? "#ef5350" : busyCount > 2 ? "#ffa726" : "#4caf50",
+              background: COLOR.busy,
             }}
           />
         </div>

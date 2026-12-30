@@ -4,7 +4,7 @@ import { agentColor, PREVIEW_CARD } from "../lib/constants";
 import { subscribeCapture } from "../lib/capturePoller";
 import { useAgentPreview } from "../lib/previewStore";
 import type { AgentState, AgentEvent } from "../lib/types";
-import { WAITS } from "../lib/paneState";
+import { WAITS, INK } from "../lib/paneState";
 
 interface HoverPreviewCardProps {
   agent: AgentState;
@@ -22,11 +22,7 @@ interface HoverPreviewCardProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  busy: "#fdd835",
-  ready: "#4caf50",
-  idle: "#666",
-  crashed: "#ef4444",
-  waiting: WAITS.color,
+  ...INK,
 };
 
 const STATUS_LABELS: Record<string, string> = {
