@@ -1,8 +1,9 @@
 import { createElement, type ComponentType, type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { OPEN_MODE, authenticateOperator, canonicalizeBackendOrigin, clearOperatorCredential,
-  getActiveBackendOrigin, hasOperatorCredential, setStoredHost, subscribeOperatorCredential, takeFragmentHost, takeFragmentToken } from "../lib/api";
+  getActiveBackendOrigin, getRecentHosts, getStoredHost, hasOperatorCredential, setStoredHost, subscribeOperatorCredential, takeFragmentHost, takeFragmentToken } from "../lib/api";
 import { loginWithPasskey, passkeyHost, passkeysSupported, registerPasskey, type PasskeyHost } from "../lib/passkey";
+import { mustAskWhich } from "../lib/whichServer";
 import "../index.css";
 
 type Loader = () => Promise<{ default: ComponentType }>;
@@ -28,10 +29,14 @@ const STATUS_TEXT: Record<string, string> = {
   invalid_response: "Invalid authentication response.", cancelled: "Fingerprint cancelled.", no_passkey: "No fingerprint registered here yet.",
 };
 
+const LOCAL_SERVER = "http://localhost:3456";
+const OWN_PAGE_KEY = "maw-own-page-is-the-server";
+
 function OperatorGate({ load }: { load: Loader }) {
   const ready = useSyncExternalStore(subscribeOperatorCredential, authSnapshot, () => false);
   const [token, setToken] = useState("");
-  const [host, setHost] = useState("");
+  const [host, setHost] = useState(LOCAL_SERVER);
+  const [ownPage, setOwnPage] = useState(() => localStorage.getItem(OWN_PAGE_KEY) === "1");
   const [selectingHost, setSelectingHost] = useState(false);
   const [status, setStatus] = useState<GateStatus>("locked");
   const [note, setNote] = useState("");
@@ -101,10 +106,9 @@ function OperatorGate({ load }: { load: Loader }) {
     setFp(h);
     await unlock(value, h.kind === "ready" && h.count === 0);
   };
-  const submitHost = (event: FormEvent) => {
-    event.preventDefault();
+  const useHost = (value: string) => {
     try {
-      const next = canonicalizeBackendOrigin(host, window.location.protocol);
+      const next = canonicalizeBackendOrigin(value, window.location.protocol);
       if (next.mixedContent) { setStatus("invalid_response"); return; }
       setStoredHost(next.exactOrigin);
       window.location.reload();
@@ -120,20 +124,33 @@ function OperatorGate({ load }: { load: Loader }) {
       <button type="button" onClick={() => { setPendingHost(""); linkToken.current = ""; }} className="px-3 text-xs text-white/40">Cancel</button>
     </div>
   </GateFrame>;
-  if (selectingHost || !origin) return <GateFrame>
-    <h1 className="mb-4 text-lg text-cyan-300">Select operator host</h1>
-    <form onSubmit={submitHost} className="space-y-3">
-      <input value={host} onChange={e => setHost(e.target.value)} autoComplete="off" autoFocus
-        className="w-full rounded border border-white/10 bg-black/30 p-3" placeholder="https://host:3456" />
-      {status === "invalid_response" && <p className="text-xs text-red-400">Use a valid HTTPS origin. HTTPS pages cannot connect to HTTP backends.</p>}
-      <button className="rounded border border-cyan-400/30 px-4 py-2 text-cyan-300">Continue</button>
+  const which = mustAskWhich(getStoredHost(), window.location, fp, ownPage);
+  const recent = getRecentHosts();
+  if (selectingHost || !origin || which) return <GateFrame>
+    <h1 className="mb-1 text-lg text-cyan-300">Which server?</h1>
+    <p className="mb-4 text-xs text-white/60">The one that runs your agents. On this computer it is usually the address below.</p>
+    <form onSubmit={event => { event.preventDefault(); useHost(host); }} className="space-y-3">
+      <input value={host} onChange={e => setHost(e.target.value)} autoComplete="off" autoFocus aria-label="Address of the server"
+        inputMode="url" autoCapitalize="none" spellCheck={false} className="w-full rounded border border-white/10 bg-black/30 p-3" placeholder={LOCAL_SERVER} />
+      {status === "invalid_response" && <p role="alert" className="text-xs text-red-400">That is no address of a server, or it is an http address of another
+        computer, which a page like this one may not reach. Use https there; http works for this computer only.</p>}
+      <button className="min-h-11 rounded border border-cyan-400/30 px-4 py-2 text-cyan-300">Continue</button>
     </form>
+    {recent.length > 0 && <div className="mt-5">
+      <p className="mb-2 text-xs text-white/50">Used before</p>
+      {recent.map(address => <button key={address} type="button" onClick={() => useHost(address)}
+        className="mb-1.5 block min-h-11 w-full break-all rounded border border-white/10 px-3 py-2 text-left text-sm text-white/80 hover:bg-white/[0.06]">{address}</button>)}
+    </div>}
+    {which && !selectingHost && <button type="button" onClick={() => { localStorage.setItem(OWN_PAGE_KEY, "1"); setOwnPage(true); }}
+      className="mt-4 min-h-11 text-left text-xs text-white/50 hover:text-white/80">The server is at the address of this page</button>}
+    {selectingHost && <button type="button" onClick={() => { setSelectingHost(false); setStatus("locked"); }}
+      className="mt-4 min-h-11 text-left text-xs text-white/50 hover:text-white/80">Back</button>}
   </GateFrame>;
   return <GateFrame>
     <h1 className="mb-1 text-lg text-cyan-300">Operator authentication</h1>
     <p className="mb-5 break-all text-xs text-white/50">{origin}</p>
-    {fp?.kind === "unreachable" && <p className="-mt-3 mb-4 text-xs text-amber-300">No answer from this host: it is down, or it does
-      not allow this dashboard. No fingerprint unlock until it answers; check it, or Change host.</p>}
+    {fp?.kind === "unreachable" && <p className="-mt-3 mb-4 text-xs text-amber-300">No answer from this host. It is not running, or it
+      does not allow this page, or the browser was not allowed to reach your network. Check it and reload, or Change host.</p>}
     {fp?.kind === "unsupported" && passkeysSupported() && <p className="-mt-3 mb-4 text-xs text-white/40">This host has no
       fingerprint unlock (it needs a newer maw herdr serve).</p>}
     {!!passkeys && <button type="button" onClick={() => void fingerprint()} disabled={status === "checking"}
