@@ -16,7 +16,11 @@ describe("a name one knows", () => {
     expect(names(room("a/1", "one/tide-oracle", pane(1, "claude", "claude")), room("b/1", "two/tide-oracle", pane(1, "claude", "claude")), room("c/1", "two/x", pane(1, "Tide", "claude"))))
       .toEqual(["tide-oracle 2", "tide-oracle 3", "Tide"]);
   });
-  test("a plain shell and the names of an older server stay as they are", () => {
+  test("a shell without a name is a shell, one with a name keeps it", () => {
+    const shell = (name: string): Window => ({ index: 9, name, active: false, status: "unknown" });
+    expect(names(room("a/1", "one/tide", shell("wA:ps")), room("b/1", "one/x", shell("logs")))).toEqual(["shell", "logs"]);
+  });
+  test("the names of an older server stay as they are", () => {
     expect(names(room("a/1", "one/tide", pane(1, "wA:p1")), room("01-neo", undefined, pane(0, "neo-oracle"), pane(1, "claude")))).toEqual(["wA:p1", "neo-oracle", "claude"]);
   });
   test("a second look changes nothing", () => {
