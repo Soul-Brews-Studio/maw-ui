@@ -1,0 +1,23 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   /private/tmp/purr-ask/home
+
+
+❯ ASK-NUMBERS
+
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Plans
+
+  │ Two plans:
+  │ 1. the short one
+  │ 2. the long one
+  │ Which do you want to confirm?
+  ❯ 1. 1. short
+       enter to confirm is what you press�2. and this is a second line
+    2. 2. long
+       easy to navigate
+    3. None
+    4. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel

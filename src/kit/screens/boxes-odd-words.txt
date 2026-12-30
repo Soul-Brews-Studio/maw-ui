@@ -1,0 +1,28 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   /private/tmp/purr-ask/home
+
+
+❯ ASK-NUMBERS
+
+⏺ Declined to answer Claude's questions:
+  ⎿  · Two plans: 1. the short one 2. the long one Which do you want to confirm? (1. short / 2. long / None)
+
+❯ ASK-NUMBOX
+
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Plans
+
+  │ Two plans:
+  │ 1. the short one
+  │ 2. the long one
+  ❯ 1. [ ] 1. short
+           2. a line that looks like a choice
+    2. [ ] 2. long
+           esc to cancel, they say
+    3. [ ] None
+    4. [ ] Type something else
+       Submit
+
+  ↑/↓ to navigate · space to toggle · esc to cancel

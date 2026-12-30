@@ -1,0 +1,8 @@
+────────────────────────────────────────────────────────
+ Resume a session
+
+ ❯ Fix the gate
+   Water the garden
+   ↓ 12 more
+
+ enter to select · esc to cancel

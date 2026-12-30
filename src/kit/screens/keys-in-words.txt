@@ -1,0 +1,9 @@
+● Press the key that is named there:
+
+  > enter to confirm
+    esc to cancel
+
+────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────
+  ? for shortcuts

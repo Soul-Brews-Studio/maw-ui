@@ -1,0 +1,22 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   /private/tmp/purr-ask/home
+
+
+❯ ASK-MANY
+
+⏺ Declined to answer Claude's questions:
+  ⎿  · Which fruits do you like? (Apple / Mango / Durian)
+
+❯ ASK-MANY
+
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Fruits
+
+  Fruits:  Not answered
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ← to go back · enter to select · esc to cancel

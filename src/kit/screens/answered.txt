@@ -1,0 +1,19 @@
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   /private/tmp/purr-ask/home
+
+
+❯ ASK-MANY
+
+⏺ Answered Claude's questions:
+  ⎿  · Which fruits do you like? → Apple, Durian, Rambutan ครับ
+
+⏺ HEARD The user answered: "Which fruits do you like?"="Apple, Durian, Rambutan ครับ". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+✻ Cooked for 0s · done 6:09 AM
+
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
