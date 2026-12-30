@@ -2,6 +2,7 @@ import { memo, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { apiFetch } from "../lib/api";
 import { isVisible } from "../lib/visibility";
 import { agentColor, roomStyle, guessCommand } from "../lib/constants";
+import { holdsBack, line } from "../lib/say";
 import { AgentAvatar } from "./AgentAvatar";
 import { describeActivity, type FeedEvent } from "../lib/feed";
 import { useFleetStore } from "../lib/store";
@@ -150,7 +151,7 @@ function StatusOverview({ agents, feedActive, agentFeedLog, onSelectAgent, send 
   const idleCount = agents.length - busyCount - readyCount - waitCount;
 
   const handleCommand = useCallback((target: string, text: string) => {
-    send({ type: "send", target, text: text + "\n" });
+    if (!holdsBack(target, text)) send(line(target, text + "\n"));
   }, [send]);
 
   // Find latest feed event per agent
@@ -358,14 +359,15 @@ function CommandCenter({ agents, send }: { agents: AgentState[]; send: (msg: obj
     if (!commandText.trim()) return;
 
     const st = useFeedStatusStore.getState().statuses;
-    const targets = broadcastMode
+    const chosen = broadcastMode
       ? agents.filter(a => { const s = st[a.target] || "idle"; return s === "busy" || s === "ready"; }).map(a => a.target)
       : selectedTarget ? [selectedTarget] : [];
+    const targets = chosen.filter(target => !holdsBack(target, commandText));
 
     if (targets.length === 0) return;
 
     for (const target of targets) {
-      send({ type: "send", target, text: commandText + "\n" });
+      send(line(target, commandText + "\n"));
     }
 
     setHistory(prev => [
@@ -379,8 +381,8 @@ function CommandCenter({ agents, send }: { agents: AgentState[]; send: (msg: obj
   const quickActions = useMemo(() => [
     { label: "Wake All", icon: "▶", color: "#22c55e", action: () => { const st = useFeedStatusStore.getState().statuses; for (const a of agents) { if ((st[a.target] || "idle") === "idle") send({ type: "wake", target: a.target, command: guessCommand(a.name) }); } } },
     { label: "Sleep All", icon: "⏸", color: "#fbbf24", action: () => { const st = useFeedStatusStore.getState().statuses; if (confirm("Sleep all busy agents?")) { for (const a of agents) { if ((st[a.target] || "idle") === "busy") send({ type: "sleep", target: a.target }); } } } },
-    { label: "/recap", icon: "📋", color: "#818cf8", action: () => { if (selectedTarget) send({ type: "send", target: selectedTarget, text: "/recap\n" }); } },
-    { label: "/compact", icon: "📦", color: "#f472b6", action: () => { if (selectedTarget) send({ type: "send", target: selectedTarget, text: "/compact\n" }); } },
+    { label: "/recap", icon: "📋", color: "#818cf8", action: () => { if (selectedTarget) send(line(selectedTarget, "/recap\n")); } },
+    { label: "/compact", icon: "📦", color: "#f472b6", action: () => { if (selectedTarget) send(line(selectedTarget, "/compact\n")); } },
   ], [agents, send, selectedTarget]);
 
   return (

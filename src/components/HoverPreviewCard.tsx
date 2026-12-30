@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, memo } from "react";
 import { ansiToHtml, processCapture } from "../lib/ansi";
 import { agentColor, PREVIEW_CARD } from "../lib/constants";
+import { asks, hasWords, holdsBack, keys, line } from "../lib/say";
 import { subscribeCapture } from "../lib/capturePoller";
 import { useAgentPreview } from "../lib/previewStore";
 import type { AgentState, AgentEvent } from "../lib/types";
@@ -84,6 +85,17 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
     }
   }, [pinned, agent.target]);
 
+  // Somebody with a question on the screen takes a digit, not words: say so instead of losing them
+  const [heldBack, setHeldBack] = useState(false);
+  const waits = asks(agent.target);
+  const submit = useCallback((): boolean => {
+    if (!send) return false;
+    if (holdsBack(agent.target, inputBuf)) { setHeldBack(true); return false; }
+    addEvent?.(agent.target, "command", inputBuf);
+    send(line(agent.target, inputBuf));
+    return true;
+  }, [agent.target, inputBuf, send, addEvent]);
+
   // Slash streaming: track whether we're in streaming mode
   const streamingRef = useRef(false);
 
@@ -103,8 +115,7 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
         send?.({ type: "send", target: agent.target, text: "\r" });
         streamingRef.current = false;
       } else if (inputBuf && send) {
-        addEvent?.(agent.target, "command", inputBuf);
-        send({ type: "send", target: agent.target, text: inputBuf });
+        if (!submit()) return;
       }
       setInputBuf("");
       prevInputRef.current = "";
@@ -115,7 +126,7 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
       send({ type: "send", target: agent.target, text: "\b" });
       return; // let default input handling remove the char
     }
-  }, [inputBuf, agent.target, send, onClose, onFullscreen]);
+  }, [inputBuf, agent.target, send, submit, onClose, onFullscreen]);
 
   // Track previous input value with ref (avoids stale closure)
   const prevInputRef = useRef("");
@@ -126,11 +137,12 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
     const prev = prevInputRef.current;
     prevInputRef.current = val;
     setInputBuf(val);
+    setHeldBack(false);
 
     if (!send) return;
 
     // Entering slash mode: first / typed
-    if (val === "/" && prev === "") {
+    if (val === "/" && prev === "" && !asks(agent.target)) {
       streamingRef.current = true;
       send({ type: "send", target: agent.target, text: "/" });
       return;
@@ -497,7 +509,7 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
             spellCheck={false}
             autoComplete="off"
             autoFocus
-            placeholder="type command..."
+            placeholder={waits ? "waits for an answer: its number" : "type command..."}
           />
           {inputBuf && (
             <button
@@ -529,8 +541,7 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
                 send({ type: "send", target: agent.target, text: "\r" });
                 streamingRef.current = false;
               } else if (inputBuf) {
-                addEvent?.(agent.target, "command", inputBuf);
-                send({ type: "send", target: agent.target, text: inputBuf });
+                if (!submit()) return;
               } else {
                 send({ type: "send", target: agent.target, text: "\r" });
               }
@@ -549,12 +560,19 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
         </div>
       )}
 
+      {heldBack && waits && (
+        <div role="status" className="px-3 py-1.5 bg-[#0e0e18] font-mono text-[10px] text-amber-300">
+          Not sent: a question stands on the screen, and words would choose an answer. Press the number of your answer.
+        </div>
+      )}
+
       {/* Quick command shortcuts */}
       {pinned && send && (
         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0a0a14] border-t border-white/[0.04] overflow-x-auto">
           {[
-            { label: "y", text: "y\r", color: "#22C55E" },
-            { label: "n", text: "n\r", color: "#ef5350" },
+            ...(waits
+              ? [1, 2, 3].map(n => ({ label: String(n), text: String(n), color: "#22C55E" })).concat({ label: "Esc", text: "\x1b", color: "#ef5350" })
+              : [{ label: "y", text: "y\r", color: "#22C55E" }, { label: "n", text: "n\r", color: "#ef5350" }]),
             { label: "↵", text: "\r", color: "#64748B" },
             { label: "Tab", text: "\t", color: "#a78bfa" },
             { label: "/recap", text: "/recap\r", color: "#fbbf24" },
@@ -562,13 +580,13 @@ export const HoverPreviewCard = memo(function HoverPreviewCard({
             { label: "Ctrl+C", text: "\x03", color: "#ef5350" },
             { label: "Ctrl+Z", text: "\x1a", color: "#ffa726" },
             { label: "exit", text: "exit\r", color: "#94A3B8" },
-          ].map(cmd => (
+          ].filter(cmd => !waits || !hasWords(cmd.text)).map(cmd => (
             <button
               key={cmd.label}
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
-                send({ type: "send", target: agent.target, text: cmd.text });
+                send(keys(agent.target, cmd.text));
                 addEvent?.(agent.target, "command", cmd.label);
                 inputRef.current?.focus();
               }}
