@@ -49,7 +49,9 @@ export function useMissionControl({ sessions, agents, send, onSelectAgent, addEv
     return () => window.removeEventListener("multiview-change", handler);
   }, []);
   useEffect(() => {
-    const busyAgents = agents.filter(a => a.status === "busy");
+    // Cards that open by themselves are for servers whose feed lights up one or two agents at a time. Where the server
+    // tells every state, all who work would cover the map: there a card opens by a press only.
+    const busyAgents = agents.filter(a => a.status === "busy" && !a.agent);
 
     // When switching back to multi mode, re-add all busy agents
     if (multiMode && !prevMultiMode.current) {
