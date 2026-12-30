@@ -4,6 +4,7 @@ import type { Team } from "../components/TeamPanel";
 import { apiFetch } from "../lib/api";
 import { stripAnsi } from "../lib/ansi";
 import { agentSortKey } from "../lib/constants";
+import { rememberStates } from "../lib/say";
 import { playWakeSound } from "../lib/sounds";
 import { useFleetStore } from "../lib/store";
 import { useFeedStatusStore } from "../lib/feedStatusStore";
@@ -223,6 +224,7 @@ export function useSessions() {
       // a fresh array here re-renders every session-consuming view (#70).
       const json = JSON.stringify(next);
       if (json !== sessionsJsonRef.current) {
+        rememberStates(next);
         sessionsJsonRef.current = json;
         rememberSessionLabels(next); // before the render that names rooms by them
         for (const { target, from, to } of useFeedStatusStore.getState().hear(statesOf(next))) {

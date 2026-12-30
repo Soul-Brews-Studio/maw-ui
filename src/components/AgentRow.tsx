@@ -6,6 +6,7 @@ import type { FeedLogEntry } from "./FleetGrid";
 import type { Team } from "./TeamPanel";
 import { COLOR_MAP } from "./TeamPanel";
 import { guessCommand } from "../lib/constants";
+import { asks, holdsBack, reply } from "../lib/say";
 import { useAgentPreview } from "../lib/previewStore";
 import { WAITS, statusWord } from "../lib/paneState";
 
@@ -183,8 +184,8 @@ function AgentInfo({ agent, isBusy, displayName, accent, agoLabel, feedLog, team
   );
 }
 
-function AgentInput({ accent, displayName, isLast, inputOpen, text, setText, sent, onSend, inputRef }: {
-  accent: string; displayName: string; isLast: boolean; inputOpen: boolean;
+function AgentInput({ waits, accent, displayName, isLast, inputOpen, text, setText, sent, onSend, inputRef }: {
+  waits: boolean; accent: string; displayName: string; isLast: boolean; inputOpen: boolean;
   text: string; setText: (v: string) => void; sent: boolean; onSend: () => void;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
@@ -204,7 +205,7 @@ function AgentInput({ accent, displayName, isLast, inputOpen, text, setText, sen
         onChange={e => setText(e.target.value)}
         onKeyDown={e => { if (e.key === "Enter") onSend(); if (e.key === "Escape") setText("__close__"); }}
         onBlur={() => { if (!text.trim()) setTimeout(() => setText("__close__"), 200); }}
-        placeholder={`Talk to ${displayName}...`}
+        placeholder={waits ? "Waits for an answer: its number" : `Talk to ${displayName}...`}
         className="flex-1 px-4 py-3 rounded-xl text-[15px] text-white outline-none placeholder:text-white/20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-clear-button]:hidden [&::-ms-clear]:hidden"
         style={{ background: "rgba(255,255,255,0.06)", border: `1px solid ${accent}20`, WebkitAppearance: "none" as const }}
         enterKeyHint="send" autoComplete="off" autoCorrect="off" tabIndex={inputOpen ? 0 : -1}
@@ -296,9 +297,8 @@ export const AgentRow = memo(function AgentRow({
   }, [inputOpen]);
 
   const handleSend = useCallback(() => {
-    if (!text.trim() || !send) return;
-    send({ type: "send", target: agent.target, text: text.trim() });
-    setTimeout(() => send({ type: "send", target: agent.target, text: "\r" }), 50);
+    if (!text.trim() || !send || holdsBack(agent.target, text)) return;
+    reply(send, agent.target, text.trim());
     setText("");
     setSent(true);
     setTimeout(() => { setSent(false); setInputOpen(false); onSendDone?.(agent, accent, roomLabel); }, 400);
@@ -386,7 +386,7 @@ export const AgentRow = memo(function AgentRow({
           inputOpen={inputOpen} send={send} onMic={handleMic} />}
       </div>
 
-      <AgentInput accent={accent} displayName={displayName} isLast={isLast} inputOpen={inputOpen}
+      <AgentInput waits={asks(agent.target)} accent={accent} displayName={displayName} isLast={isLast} inputOpen={inputOpen}
         text={text} setText={setTextOrClose} sent={sent} onSend={handleSend} inputRef={inputRef} />
     </div>
   );
