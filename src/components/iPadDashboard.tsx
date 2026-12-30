@@ -10,6 +10,7 @@ import { apiFetch } from "../lib/api";
 import { isVisible } from "../lib/visibility";
 import { useDevice } from "../hooks/useDevice";
 import { FULL_COMMANDS } from "../quickCommands";
+import { canControl } from "../lib/controls";
 import type { AgentState, PaneStatus } from "../lib/types";
 import { WAITS } from "../lib/paneState";
 
@@ -165,7 +166,7 @@ function TerminalPanel({ agent, send }: { agent: AgentState; send: (msg: object)
 
       {/* Quick commands — touch-friendly 48px buttons */}
       <div className="flex items-center gap-2 px-3 py-2 flex-shrink-0 overflow-x-auto" style={{ background: "#0a0a12", borderTop: "1px solid rgba(255,255,255,0.04)", touchAction: "pan-x" }}>
-        {FULL_COMMANDS.map(cmd => (
+        {FULL_COMMANDS.filter(cmd => !cmd.action || canControl(agent)).map(cmd => (
           <button key={cmd.label} onClick={() => {
             if (cmd.action === "restart") { if (confirm(`Restart ${name}?`)) send({ type: "restart", target: agent.target }); }
             else if (cmd.action) send({ type: cmd.action, target: agent.target });
